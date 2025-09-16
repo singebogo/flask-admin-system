@@ -1,11 +1,9 @@
 # flask-admin-system🚀
-    基于Flask、AdminLET框架搭建的后台管理系统系统框架
-
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Python Version](https://img.shields.io/badge/python-3.8%2B-blue)](https://python.org)
 [![Code Style: Black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
 
-> A brief one-liner describing your project.
+> 基于Flask、AdminLET框架搭建的后台管理系统系统框架.  权限-角色-菜单配置化，系统配置等功能
 
 **Key Features**:
 - 📦 Installation
