@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+{% block title %}ManaSystem 数据备份{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <h4>数据备份</h4>
+  </div>
+
+  <div class="card-body">
+    <div class="row">
+      <div class="col-md-6">
+        <div class="card mb-4">
+          <div class="card-header">
+            <h5>创建备份</h5>
+          </div>
+          <div class="card-body">
+            <form method="POST" action="{{ url_for('admin.backup') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <div class="mb-3">
+                <label class="form-label">备份类型</label>
+                <select name="backup_type" class="form-select">
+                  <option value="full">完整备份</option>
+                  <option value="schema">仅结构</option>
+                  <option value="data">仅数据</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-danger">
+                <i class="fas fa-database"></i> 立即备份
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <h5>备份列表</h5>
+            <span class="badge bg-primary">{{ total_backups }} 个备份</span>
+          </div>
+          <div class="card-body">
+            {% if backups %}
+            <div class="list-group mb-3">
+              {% for backup in backups %}
+              <div class="list-group-item">
+                <div class="d-flex justify-content-between align-items-center">
+                  <div>
+                    <h6 class="mb-1">{{ backup.filename }}</h6>
+                    <small class="text-muted">
+                      大小: {{ (backup.size / 1024)|round(2) }} KB |
+                      创建时间: {{ backup.created_time.strftime('%Y-%m-%d %H:%M') }}
+                    </small>
+                  </div>
+                  <div class="btn-group">
+                    <a href="{{ url_for('admin.download_backup', filename=backup.filename) }}"
+                       class="btn btn-sm btn-success me-1"
+                       title="下载">
+                      <i class="fas fa-download"></i>
+                    </a>
+                    <form action="{{ url_for('admin.delete_backup') }}" method="POST" class="d-inline">
+                      <input type="hidden" name="filename" value="{{ backup.filename }}">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button type="submit" class="btn btn-sm btn-danger"
+                              onclick="return confirm('确定删除备份文件 {{ backup.filename }} 吗？')"
+                              title="删除">
+                        <i class="fas fa-trash"></i>
+                      </button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+
+            <!-- 分页导航 -->
+            {% if total_pages > 1 %}
+            <nav aria-label="Backup pagination">
+              <ul class="pagination pagination-sm justify-content-center">
+                <!-- 上一页 -->
+                <li class="page-item {% if page == 1 %}disabled{% endif %}">
+                  <a class="page-link" href="{{ url_for('admin.backup', page=page-1) }}">
+                    &laquo; 上一页
+                  </a>
+                </li>
+
+                <!-- 页码 -->
+                {% for p in range(1, total_pages + 1) %}
+                  {% if p >= page-2 and p <= page+2 %}
+                    <li class="page-item {% if p == page %}active{% endif %}">
+                      <a class="page-link" href="{{ url_for('admin.backup', page=p) }}">
+                        {{ p }}
+                      </a>
+                    </li>
+                  {% endif %}
+                {% endfor %}
+
+                <!-- 下一页 -->
+                <li class="page-item {% if page == total_pages %}disabled{% endif %}">
+                  <a class="page-link" href="{{ url_for('admin.backup', page=page+1) }}">
+                    下一页 &raquo;
+                  </a>
+                </li>
+              </ul>
+
+              <!-- 页面信息 -->
+              <div class="text-center text-muted small mt-2">
+                显示 {{ start_item }}-{{ end_item }} 条，共 {{ total_backups }} 条
+              </div>
+            </nav>
+            {% endif %}
+
+            {% else %}
+            <div class="text-center text-muted py-4">
+              <i class="fas fa-database fa-3x mb-3"></i>
+              <p>暂无备份文件</p>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,86 @@
+<!-- app/templates/admin/partials/footer.html -->
+<footer class="main-footer">
+    <!-- 左侧内容 -->
+    <div class="float-right d-none d-sm-inline">
+        <!-- 版本信息 -->
+        <strong>版本</strong> v1.0.0
+        <!-- 加载时间显示 -->
+        <span class="text-muted ml-2">
+            页面加载: {{ request_time }} 秒
+        </span>
+    </div>
+    <!-- 添加实时数据更新 -->
+  <div class="real-time-data">
+      <span class="badge badge-primary">
+          <i class="fas fa-users"></i>
+          在线用户: <span id="online-users">{{ user_count }}</span>
+      </span>
+  </div>
+    <!-- 版权信息 -->
+    <div class="copyright">
+        <strong>Copyright &copy; 2023-{{ 12-10 }}
+        <a href="{{ url_for('admin.dashboard') }}"> OldKangMe@163.com </a>.</strong>
+        保留所有权利.
+    </div>
+
+    <!-- 系统状态信息 (可选) -->
+    <div class="system-status mt-2 small">
+        <span class="badge badge-{% if system_status == 'normal' %}success{% else %}danger{% endif %}">
+            <i class="fas fa-{% if system_status == 'normal' %}check-circle{% else %}exclamation-circle{% endif %}"></i>
+            系统状态: {{ system_status|capitalize }}
+        </span>
+
+        <span class="badge badge-info ml-2">
+            <i class="fas fa-database"></i>
+            数据库: {{ system_details.database }}
+        </span>
+
+        <span class="badge badge-light ml-2">
+            <i class="fas fa-memory"></i>
+            内存使用: {{ system_details.memory }}%
+        </span>
+    </div>
+</footer>
+
+<!-- 控制侧边栏的JS -->
+<script>
+// 初始化工具提示
+$(function () {
+    $('[data-toggle="tooltip"]').tooltip()
+});
+
+// 页面加载时间计算
+$(document).ready(function() {
+    const loadTime = window.performance.timing.domContentLoadedEventEnd - window.performance.timing.navigationStart;
+    $('.load-time').text((loadTime/1000).toFixed(2));
+});
+
+// 实时时钟 (可选)
+function updateClock() {
+    const now = new Date();
+    const timeStr = now.toLocaleTimeString();
+    const dateStr = now.toLocaleDateString();
+    $('#live-clock').html(`<i class="far fa-clock"></i> ${dateStr} ${timeStr}`);
+}
+// 使用 WebSocket 或 AJAX 获取实时数据
+function updateOnlineUsers() {
+    $.get("{{ url_for('admin.get_online_users') }}", function(data) {
+        $('#online-users').text(data.count);
+
+        // Optional: Update a tooltip with user list if available
+        if(data.users) {
+            $('#online-users').attr('title',
+                data.count + ' active users: ' + data.users.join(', '))
+                .tooltip('dispose').tooltip();
+        }
+    }).fail(function() {
+        $('#online-users').text('?').attr('title', 'Could not fetch user count');
+    });
+}
+
+// Update more frequently at first, then slow down
+updateOnlineUsers();
+setTimeout(() => setInterval(updateOnlineUsers, 30000), 5000);
+setInterval(updateClock, 1000);
+updateClock();
+</script>

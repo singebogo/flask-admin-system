@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ManaSystem - 注册</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #2d3436;
+        }
+
+        .container {
+            display: flex;
+            width: 100%;
+            max-width: 1100px;
+            min-height: 650px;
+            background: white;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+        }
+
+        .brand-panel {
+            flex: 1;
+            background: linear-gradient(135deg, #6e45e2 0%, #88d3ce 100%);
+            color: white;
+            padding: 50px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .brand-panel::before {
+            content: '';
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            top: -100px;
+            left: -100px;
+        }
+
+        .brand-panel::after {
+            content: '';
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            bottom: -50px;
+            right: -50px;
+        }
+
+        .brand-logo {
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .brand-tagline {
+            font-size: 20px;
+            font-weight: 400;
+            line-height: 1.6;
+            margin-bottom: 40px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .feature-list {
+            list-style: none;
+            margin-top: 30px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .feature-list li {
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .feature-list i {
+            margin-right: 15px;
+            background: rgba(255, 255, 255, 0.2);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .divider {
+            height: 1px;
+            background: rgba(255, 255, 255, 0.3);
+            margin: 30px 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .register-panel {
+            flex: 1;
+            padding: 50px 60px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .welcome-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: #2d3436;
+        }
+
+        .welcome-subtitle {
+            color: #636e72;
+            margin-bottom: 40px;
+            font-size: 16px;
+            font-weight: 400;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #2d3436;
+            font-size: 15px;
+        }
+
+        .input-group {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-group-text {
+            position: absolute;
+            left: 16px;
+            z-index: 2;
+            color: #636e72;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 16px 16px 16px 48px;
+            border: 1px solid #ddd;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #6c5ce7;
+            box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.2);
+        }
+
+        .password-group {
+            position: relative;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #636e72;
+            cursor: pointer;
+            z-index: 2;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 16px;
+            background: #6c5ce7;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            margin-bottom: 25px;
+        }
+
+        .btn-submit:hover {
+            background: #4a3fb1;
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 20px;
+            color: #636e72;
+            font-size: 15px;
+        }
+
+        .login-link a {
+            color: #6c5ce7;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+
+        .invalid-feedback {
+            color: #e74c3c;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        .terms-text {
+            font-size: 14px;
+            color: #636e72;
+            text-align: center;
+            margin-top: 20px;
+            line-height: 1.5;
+        }
+
+        .terms-text a {
+            color: #6c5ce7;
+            text-decoration: none;
+        }
+
+        .terms-text a:hover {
+            text-decoration: underline;
+        }
+
+        .account-type {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 24px;
+        }
+
+        .account-type-option {
+            flex: 1;
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .account-type-option:hover {
+            border-color: #6c5ce7;
+        }
+
+        .account-type-option.selected {
+            border-color: #6c5ce7;
+            background-color: rgba(108, 92, 231, 0.1);
+        }
+
+        .account-type-option i {
+            font-size: 24px;
+            margin-bottom: 10px;
+            color: #6c5ce7;
+        }
+
+        .account-type-option p {
+            margin: 0;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        @media (max-width: 900px) {
+            .container {
+                flex-direction: column;
+                max-width: 100%;
+            }
+
+            .brand-panel {
+                padding: 40px 30px;
+            }
+
+            .register-panel {
+                padding: 40px 30px;
+            }
+
+            .account-type {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="brand-panel">
+            <h1 class="brand-logo">ManaSystem</h1>
+            <p class="brand-tagline">超级创意与协作的未来工作平台</p>
+
+            <div class="divider"></div>
+
+            <ul class="feature-list">
+                <li><i class="fas fa-users"></i> 无缝团队协作</li>
+                <li><i class="fas fa-shield-alt"></i> 企业级安全保障</li>
+                <li><i class="fas fa-bolt"></i> 高效工作流程</li>
+                <li><i class="fas fa-cloud"></i> 云端存储与同步</li>
+            </ul>
+        </div>
+
+        <div class="register-panel">
+            <h2 class="welcome-title">创建账户</h2>
+            <p class="welcome-subtitle">已有账户？<a href="{{ url_for('auth.login') }}" style="color: #6c5ce7; text-decoration: none; font-weight: 600;">登录</a></p>
+
+            <form method="POST" action="{{ url_for('auth.register') }}" novalidate>
+                {{ form.hidden_tag() }}
+                <div class="account-type">
+                    <div class="account-type-option selected">
+                        <i class="fas fa-user"></i>
+                        <p>个人</p>
+                    </div>
+                    <div class="account-type-option">
+                        <i class="fas fa-users"></i>
+                        <p>团队</p>
+                    </div>
+                    <div class="account-type-option">
+                        <i class="fas fa-building"></i>
+                        <p>组织</p>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    {{ form.username.label(class="form-label") }}
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-user"></i></span>
+                        {{ form.username(class="form-input", type="text", placeholder="请输入用户名") }}
+                    </div>
+                    {% if form.username.errors %}
+                        <div class="invalid-feedback d-block">
+                            {{ form.username.errors[0] }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    {{ form.email.label(class="form-label") }}
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                        {{ form.email(class="form-input", type="email", placeholder="请输入邮箱") }}
+                    </div>
+                    {% if form.email.errors %}
+                        <div class="invalid-feedback d-block">
+                            {{ form.email.errors[0] }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    {{ form.password.label(class="form-label") }}
+                    <div class="input-group password-group">
+                        <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                        {{ form.password(class="form-input", type="password", placeholder="请输入密码") }}
+                        <button class="toggle-password" type="button">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    {% if form.password.errors %}
+                        <div class="invalid-feedback d-block">
+                            {{ form.password.errors[0] }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    {{ form.confirm_password.label(class="form-label") }}
+                    <div class="input-group password-group">
+                        <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                        {{ form.confirm_password(class="form-input", type="confirm_password", placeholder="请再次输入密码") }}
+                        <button class="toggle-password" type="button">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    {% if form.confirm_password.errors %}
+                        <div class="invalid-feedback d-block">
+                            {{ form.confirm_password.errors[0] }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <button type="submit" class="btn-submit">创建账户</button>
+            </form>
+
+            <p class="terms-text">
+                点击"创建账户"即表示您同意我们的<a href="#">使用条款</a>，并确认已阅读并理解我们的<a href="#">隐私政策</a>。
+            </p>
+
+            <p class="terms-text">
+                此网站受到 reCAPTCHA 保护，并适用 Google <a href="#">隐私政策</a> 和 <a href="#">服务条款</a>。
+            </p>
+
+            <p class="login-link">已有账户？ <a href="{{ url_for('auth.login') }}">立即登录</a></p>
+        </div>
+    </div>
+
+    <script>
+        // 账户类型选择
+        document.querySelectorAll('.account-type-option').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('.account-type-option').forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                this.classList.add('selected');
+            });
+        });
+
+        // 表单提交处理
+        document.querySelector('form').addEventListener('submit', function(e) {
+            const username = document.querySelector('input[type="text"]').value;
+            const email = document.querySelector('input[type="email"]').value;
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.querySelector('input[type="confirm_password"]').value;
+
+            if (!username || !email || !password || !confirmPassword) {
+                e.preventDefault();
+                alert('请填写所有必填字段');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                e.preventDefault();
+                alert('两次输入的密码不一致');
+                return;
+            }
+        });
+
+        // 密码显示/隐藏切换
+        document.querySelectorAll('.toggle-password').forEach(button => {
+            button.addEventListener('click', function() {
+                const icon = this.querySelector('i');
+                const input = this.closest('.password-group').querySelector('input');
+                if (input.type === 'password') {
+                    input.type = 'text';
+                    icon.classList.replace('fa-eye', 'fa-eye-slash');
+                } else {
+                    input.type = 'password';
+                    icon.classList.replace('fa-eye-slash', 'fa-eye');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

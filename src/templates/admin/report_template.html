@@ -1,0 +1,142 @@
+<!-- templates/admin/report_template.html -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>ManaSystem 系统报表 - {{ stats.generated_at.strftime('%Y-%m-%d') }}</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 2cm; }
+        h1 { color: #333; border-bottom: 2px solid #333; }
+        h2 { color: #555; margin-top: 1.5em; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 1em; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        .summary-card {
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+        .text-success { color: #28a745; }
+        .text-warning { color: #ffc107; }
+        .text-danger { color: #dc3545; }
+        .badge {
+            display: inline-block;
+            padding: 3px 7px;
+            border-radius: 3px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .bg-success { background-color: #28a745; color: white; }
+        .bg-warning { background-color: #ffc107; color: black; }
+        .bg-danger { background-color: #dc3545; color: white; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>系统统计报表</h1>
+        <p>生成时间: {{ stats.generated_at.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+        <p>统计范围:
+            {% if stats.time_range == 'week' %}最近7天
+            {% elif stats.time_range == 'month' %}最近30天
+            {% else %}最近1年{% endif %}
+        </p>
+    </header>
+
+    <!-- 用户统计 -->
+    <section>
+        <h2>用户统计</h2>
+        <div class="row">
+            <div class="summary-card">
+                <h3>总用户数</h3>
+                <p class="display-4">{{ stats.user_stats.total }}</p>
+            </div>
+
+            <div class="summary-card">
+                <h3>新增用户</h3>
+                <p class="display-4">{{ stats.user_stats.new }}</p>
+                <small>自 {{ stats.date_from.strftime('%Y-%m-%d') }} 起</small>
+            </div>
+
+            <div class="summary-card">
+                <h3>活跃用户</h3>
+                <p class="display-4">{{ stats.user_stats.active }}</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 内容统计 -->
+    <section>
+        <h2>内容统计</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>内容类型</th>
+                    <th>总数</th>
+                    <th>已发布/通过</th>
+                    <th>新增</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>文章</td>
+                    <td>{{ stats.content_stats.posts.total }}</td>
+                    <td>{{ stats.content_stats.posts.published }}</td>
+                    <td>{{ stats.content_stats.posts.new }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <!-- 访问统计 -->
+    <section>
+        <h2>访问统计</h2>
+        <table>
+            <tr>
+                <th>总访问量</th>
+                <td>{{ stats.visit_stats.total }}</td>
+            </tr>
+            <tr>
+                <th>统计期内访问量</th>
+                <td>{{ stats.visit_stats.period }}</td>
+            </tr>
+            <tr>
+                <th colspan="2">Top 5 访问来源</th>
+            </tr>
+            {% for source, count in stats.visit_stats.by_source.items() %}
+            <tr>
+                <td>{{ source }}</td>
+                <td>{{ count }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </section>
+
+    <!-- 系统状态 -->
+    <section>
+        <h2>系统健康状态</h2>
+        <table>
+            <tr>
+                <th>状态</th>
+                <td>
+                    {% if stats.system_stats.status == 'normal' %}
+                    <span class="badge bg-success">正常</span>
+                    {% elif stats.system_stats.status == 'warning' %}
+                    <span class="badge bg-warning">警告</span>
+                    {% else %}
+                    <span class="badge bg-danger">异常</span>
+                    {% endif %}
+                </td>
+            </tr>
+            <tr>
+                <th>最后检查时间</th>
+                <td>{{ stats.system_stats.last_check }}</td>
+            </tr>
+        </table>
+    </section>
+
+    <footer style="margin-top: 3em; border-top: 1px solid #eee; padding-top: 1em;">
+        <p>© {{ stats.generated_at.year }} {{ config.APP_NAME }} - 系统自动生成</p>
+    </footer>
+</body>
+</html>

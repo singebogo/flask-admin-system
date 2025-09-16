@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>页面未找到 - 404错误</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            text-align: center;
+            max-width: 600px;
+            width: 100%;
+            animation: fadeIn 0.8s ease-out;
+            position: relative;
+        }
+
+        .error-code {
+            font-size: 120px;
+            font-weight: 800;
+            color: #2d3748;
+            line-height: 1;
+            margin-bottom: 10px;
+            text-shadow: 4px 4px 0px rgba(66, 68, 90, 0.1);
+        }
+
+        .error-title {
+            font-size: 28px;
+            color: #4a5568;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .error-message {
+            font-size: 18px;
+            color: #718096;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 12px 28px;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: #4361ee;
+            color: white;
+            border: none;
+        }
+
+        .btn-primary:hover {
+            background: #3a56d4;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(67, 97, 238, 0.3);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: #4361ee;
+            border: 2px solid #4361ee;
+        }
+
+        .btn-secondary:hover {
+            background: #f8f9fa;
+            transform: translateY(-2px);
+        }
+
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .logged-in {
+            background: #edf7ed;
+            color: #2e7d32;
+        }
+
+        .logged-out {
+            background: #fdefef;
+            color: #d32f2f;
+        }
+
+        .icon {
+            font-size: 20px;
+        }
+
+        .flask-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: #4361ee;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 30px 20px;
+            }
+
+            .error-code {
+                font-size: 80px;
+            }
+
+            .error-title {
+                font-size: 24px;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="flask-badge">Flask App</div>
+
+        <div class="error-code">404</div>
+
+        <div class="error-title">页面未找到</div>
+
+        <div class="error-message">
+            您请求的URL不在服务器上。如果您手动输入了URL，请检查拼写并重试。
+        </div>
+
+        <div id="status-indicator" class="status-indicator logged-out">
+            <i class="fas fa-user-times icon"></i>
+            <span>未登录状态</span>
+        </div>
+
+        <div class="action-buttons">
+            <button id="main-action" class="btn btn-primary">
+                <i class="fas fa-sign-in-alt"></i>
+                前往登录
+            </button>
+            <button class="btn btn-secondary" onclick="history.back()">
+                <i class="fas fa-arrow-left"></i>
+                返回上一页
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // 模拟登录状态检测
+        // 在实际应用中，这里应该从Flask后端获取真实的登录状态
+        let  isLoggedIn = {{ is_logged_in|tojson }};
+
+        // 模拟随机登录状态（仅用于演示）
+        // 在实际应用中，应该从Flask的session或g对象中获取真实状态
+        function simulateLoginCheck() {
+            // 随机决定用户是否登录（仅用于演示）
+            isLoggedIn = Math.random() > 0.5;
+
+            const statusIndicator = document.getElementById('status-indicator');
+            const mainAction = document.getElementById('main-action');
+
+            if (isLoggedIn) {
+                statusIndicator.className = 'status-indicator logged-in';
+                statusIndicator.innerHTML = '<i class="fas fa-user-check icon"></i><span>已登录状态</span>';
+                mainAction.innerHTML = '<i class="fas fa-home"></i> 返回首页';
+                mainAction.onclick = function() { window.location.href = '/admin/dashboard'; };
+            } else {
+                statusIndicator.className = 'status-indicator logged-out';
+                statusIndicator.innerHTML = '<i class="fas fa-user-times icon"></i><span>未登录状态</span>';
+                mainAction.innerHTML = '<i class="fas fa-sign-in-alt"></i> 前往登录';
+                mainAction.onclick = function() { window.location.href = '/auth/login'; };
+            }
+        }
+
+        // 页面加载时检查登录状态
+        window.onload = simulateLoginCheck;
+
+        // 添加切换登录状态的按钮（仅用于演示）
+        document.addEventListener('DOMContentLoaded', function() {
+            const demoButton = document.createElement('button');
+            demoButton.textContent = '切换登录状态（演示）';
+            demoButton.style.position = 'fixed';
+            demoButton.style.bottom = '20px';
+            demoButton.style.left = '50%';
+            demoButton.style.transform = 'translateX(-50%)';
+            demoButton.style.padding = '10px 15px';
+            demoButton.style.background = '#4361ee';
+            demoButton.style.color = 'white';
+            demoButton.style.border = 'none';
+            demoButton.style.borderRadius = '5px';
+            demoButton.style.cursor = 'pointer';
+            demoButton.style.zIndex = '1000';
+            demoButton.onclick = function() {
+                isLoggedIn = !isLoggedIn;
+                simulateLoginCheck();
+            };
+            document.body.appendChild(demoButton);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,300 @@
+{% extends "base.html" %}
+{% block title %}编辑菜单 - 后台管理{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-3">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}">控制台</a></li>
+                    <li class="breadcrumb-item"><a href="{{ url_for('menus.menu_management') }}">菜单管理</a></li>
+                    <li class="breadcrumb-item active">编辑菜单</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-edit me-2"></i>编辑菜单
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" id="menuForm">
+                        <!-- 添加CSRF令牌保护 -->
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                        <div class="row">
+                            <!-- 基本信息 -->
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="name" class="form-label">菜单名称 <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="name" name="name"
+                                           value="{{ menu.name }}" required maxlength="50">
+                                    <div class="form-text">显示在界面上的菜单名称</div>
+                                </div>
+
+                                <!-- 在表单中添加图标选择器 -->
+                                <div class="mb-3">
+                                    <label for="icon" class="form-label">菜单图标</label>
+                                    <div class="input-group">
+                                        <input type="text" class="form-control" id="icon" name="icon"
+                                               value="{{ menu.icon }}" placeholder="fas fa-home">
+                                        <button type="button" class="btn btn-outline-secondary"
+                                                data-bs-toggle="modal" data-bs-target="#iconPickerModal">
+                                            <i class="fas fa-icons"></i> 选择图标
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="url" class="form-label">菜单链接 <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="url" name="url"
+                                           value="{{ menu.url }}" required maxlength="200">
+                                    <div class="form-text">菜单点击后跳转的URL地址</div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="order" class="form-label">显示顺序</label>
+                                    <input type="number" class="form-control" id="order" name="order"
+                                           value="{{ menu.order }}" min="0" step="1">
+                                    <div class="form-text">数字越小显示越靠前</div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="parent_id" class="form-label">父级菜单</label>
+                                    <select class="form-select" id="parent_id" name="parent_id">
+                                        <option value="">无父菜单（顶级菜单）</option>
+                                        {% for parent in parent_menus %}
+                                            {% if parent.id != menu.id %}  {# 避免选择自己作为父菜单 #}
+                                            <option value="{{ parent.id }}"
+                                                    {% if menu.parent_id == parent.id %}selected{% endif %}>
+                                                {{ parent.name }}
+                                            </option>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </select>
+                                    <div class="form-text">选择父菜单可创建多级菜单结构</div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="required_permission" class="form-label">所需权限</label>
+                                    <select class="form-select" id="required_permission" name="required_permission">
+                                        <option value="0">无权限要求</option>
+                                        {% for perm in permissions %}
+                                        <option value="{{ perm.value }}"
+                                                {% if menu.required_permission == perm.value %}selected{% endif %}>
+                                            {{ perm.name }} - {{ perm.description }}
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                    <div class="form-text">设置访问此菜单需要的权限</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="mb-3">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="is_active"
+                                               name="is_active" {% if menu.is_active %}checked{% endif %}>
+                                        <label class="form-check-label" for="is_active">启用菜单</label>
+                                    </div>
+                                </div>
+
+                                {% if menu.is_system %}
+                                <div class="alert alert-info">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    此菜单为系统菜单，部分选项可能受限
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i>保存更改
+                            </button>
+                            <a href="{{ url_for('menus.menu_management') }}" class="btn btn-secondary">
+                                <i class="fas fa-times me-2"></i>取消
+                            </a>
+                            {% if not menu.is_system %}
+                            <button type="button" class="btn btn-danger ms-auto"
+                                    onclick="confirmDelete({{ menu.id }})">
+                                <i class="fas fa-trash me-2"></i>删除
+                            </button>
+                            {% endif %}
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- 菜单预览 -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h6 class="card-title mb-0">
+                        <i class="fas fa-eye me-2"></i>菜单预览
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        实时预览当前菜单配置效果（仅样式预览）
+                    </div>
+
+                    <div class="menu-preview">
+                        <ul class="nav nav-pills flex-column">
+                            <li class="nav-item">
+                                <a href="#" class="nav-link">
+                                    {% if menu.icon %}
+                                    <i class="{{ menu.icon }} me-2"></i>
+                                    {% else %}
+                                    <i class="fas fa-link me-2"></i>
+                                    {% endif %}
+                                    {{ menu.name }}
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+          <!-- 图标选择器模态框 -->
+          <div class="modal fade" id="iconPickerModal" tabindex="-1">
+              <div class="modal-dialog modal-lg">
+                  <div class="modal-content">
+                      <div class="modal-header">
+                          <h5 class="modal-title">选择图标</h5>
+                          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                      </div>
+                      <div class="modal-body">
+                          <div class="row" id="iconGrid">
+                              <!-- 图标将通过JavaScript动态加载 -->
+                          </div>
+                      </div>
+                      <div class="modal-footer">
+                          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                          <button type="button" class="btn btn-primary" data-bs-dismiss="modal">确认选择</button>
+                      </div>
+                  </div>
+              </div>
+          </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script>
+// 实时预览
+function updatePreview() {
+    const name = document.getElementById('name').value || '菜单名称';
+    const icon = document.getElementById('icon').value || 'fas fa-link';
+
+    const previewLink = document.querySelector('.menu-preview .nav-link');
+    previewLink.innerHTML = `<i class="${icon} me-2"></i>${name}`;
+}
+
+// 表单字段变化时更新预览
+document.getElementById('name').addEventListener('input', updatePreview);
+document.getElementById('icon').addEventListener('input', updatePreview);
+
+// 删除确认
+function confirmDelete(menuId) {
+    if (confirm('确定要删除这个菜单吗？此操作不可恢复！')) {
+        window.location.href = "{{ url_for('menus.delete_menu', menu_id=0) }}".replace('0', menuId);
+    }
+}
+
+// 初始化预览
+document.addEventListener('DOMContentLoaded', function() {
+    updatePreview();
+
+    // 表单验证
+    document.getElementById('menuForm').addEventListener('submit', function(e) {
+        const name = document.getElementById('name').value.trim();
+        const url = document.getElementById('url').value.trim();
+
+        if (!name) {
+            e.preventDefault();
+            alert('菜单名称不能为空');
+            return false;
+        }
+
+        if (!url) {
+            e.preventDefault();
+            alert('菜单链接不能为空');
+            return false;
+        }
+    });
+});
+
+// 图标选择器功能
+document.addEventListener('DOMContentLoaded', function() {
+    const iconGrid = document.getElementById('iconGrid');
+    const iconInput = document.getElementById('icon');
+
+    // 常用Font Awesome图标列表
+    const commonIcons = [
+        'fas fa-home', 'fas fa-tachometer-alt', 'fas fa-users',
+        'fas fa-user-shield', 'fas fa-cog', 'fas fa-file-alt',
+        'fas fa-bars', 'fas fa-list', 'fas fa-table', 'fas fa-chart-bar',
+        'fas fa-database', 'fas fa-server', 'fas fa-network-wired',
+        'fas fa-shield-alt', 'fas fa-lock', 'fas fa-key',
+        'fas fa-envelope', 'fas fa-bell', 'fas fa-comment',
+        'fas fa-image', 'fas fa-film', 'fas fa-music'
+    ];
+
+    // 填充图标网格
+    commonIcons.forEach(iconClass => {
+        const col = document.createElement('div');
+        col.className = 'col-2 col-md-1 mb-2';
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn btn-outline-primary w-100';
+        btn.innerHTML = `<i class="${iconClass}"></i>`;
+        btn.title = iconClass;
+
+        btn.addEventListener('click', function() {
+            iconInput.value = iconClass;
+            updatePreview();
+        });
+
+        col.appendChild(btn);
+        iconGrid.appendChild(col);
+    });
+});
+
+</script>
+
+<style>
+.menu-preview {
+    background-color: #f8f9fa;
+    border-radius: 0.375rem;
+    padding: 1rem;
+}
+
+.menu-preview .nav-link {
+    color: #495057;
+    border-radius: 0.375rem;
+    padding: 0.5rem 1rem;
+    transition: all 0.3s ease;
+}
+
+.menu-preview .nav-link:hover {
+    background-color: #e9ecef;
+    color: #0d6efd;
+}
+
+.form-text {
+    font-size: 0.875rem;
+    color: #6c757d;
+}
+</style>
+{% endblock %}

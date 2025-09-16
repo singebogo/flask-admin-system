@@ -1,0 +1,98 @@
+<!-- app/templates/admin/partials/sidebar.html -->
+<aside class="main-sidebar sidebar-dark-primary elevation-4">
+    <!-- 品牌 Logo -->
+    <a href="{{ url_for('admin.dashboard') }}" class="brand-link">
+        <img src="{{ url_for('static', filename='images/user2-160x160.jpg') }}"
+             alt="AdminLTE Logo"
+             class="brand-image img-circle elevation-3"
+             style="opacity: .8">
+        <span class="brand-text font-weight-light">后台管理系统</span>
+    </a>
+
+    <!-- 侧边栏 -->
+    <div class="sidebar">
+        <!-- 用户面板 (可选) -->
+        <div class="user-panel mt-3 pb-3 mb-3 d-flex">
+            <div class="image">
+                <img src="{{ url_for('static', filename='images/user2-160x160.jpg') }}"
+                     class="img-circle elevation-2" alt="User Image">
+            </div>
+            <div class="info">
+                <a href="{{ url_for('auth.profile') }}" class="d-block">
+                    {% if current_user.is_authenticated %}
+                        {{ current_user.username }}
+                        {% if current_user.is_admin %}
+                            <span class="text-success">(管理员)</span>
+                        {% else %}
+                            <span class="text-success">(普通用户)</span>
+                        {% endif %}
+                    {% else %}
+                        游客
+                    {% endif %}
+                </a>
+            </div>
+        </div>
+
+        <!-- 搜索表单 (可选) -->
+        <div class="form-inline">
+            <div class="input-group" data-widget="sidebar-search">
+                <input class="form-control form-control-sidebar" type="search" placeholder="搜索..." aria-label="Search">
+                <div class="input-group-append">
+                    <button class="btn btn-sidebar">
+                        <i class="fas fa-search fa-fw"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 导航菜单 -->
+        <nav class="mt-2">
+            <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu">
+                {% for menu in current_user.get_accessible_menus() if not menu.parent_id %}
+                    {# 使用namespace解决变量作用域问题 #}
+                    {% set ns = namespace(has_accessible_children=false, is_current_parent=false) %}
+
+                    <!-- 首先检查是否有可访问的子菜单 -->
+                    {% if menu.children %}
+                        {% for child in menu.children %}
+                            {% if child in current_user.get_accessible_menus() %}
+                                {% set ns.has_accessible_children = true %}
+                                <!-- 检查当前路径是否为此子菜单的路径 -->
+                                {% if request.path.startswith(child.url) %}
+                                    {% set ns.is_current_parent = true %}
+                                {% endif %}
+                            {% endif %}
+                        {% endfor %}
+                    {% endif %}
+
+                    <li class="nav-item {% if menu.children and ns.has_accessible_children %}has-treeview{% endif %} {% if ns.is_current_parent %}menu-open{% endif %}">
+                        <a href="{{ menu.url }}" class="nav-link {% if ns.is_current_parent or request.path.startswith(menu.url) %}active{% endif %}">
+                            <i class="nav-icon {{ menu.icon }}"></i>
+                            <p>
+                                {{ menu.name }}
+                                {% if menu.children and ns.has_accessible_children %}
+                                <i class="right fas fa-angle-left"></i>
+                                {% endif %}
+                            </p>
+                        </a>
+
+                        {% if menu.children and ns.has_accessible_children %}
+                        <ul class="nav nav-treeview" {% if ns.is_current_parent %}style="display: block;"{% endif %}>
+                            {% for child in menu.children %}
+                                {% if child in current_user.get_accessible_menus() %}
+                                <li class="nav-item">
+                                    <a href="{{ child.url }}" class="nav-link {% if request.path.startswith(child.url) %}active{% endif %}">
+                                        <i class="far fa-circle nav-icon"></i>
+                                        <p>{{ child.name }}</p>
+                                    </a>
+                                </li>
+                                {% endif %}
+                            {% endfor %}
+                        </ul>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        </nav>
+    </div>
+</aside>

@@ -1,0 +1,79 @@
+<!-- templates/tags/list.html -->
+{% extends "base.html" %}
+
+{% block title %}ManaSystem All Tags{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Tag Cloud -->
+    <div class="tag-cloud mb-5">
+        {% for tag in tags %}
+        <a href="{{ url_for('tags.tag_detail', tag_id=tag.id) }}"
+           class="tag-link tag-size-{{ (tag.posts|count % 5) + 1 }}"
+           style="font-size: {{ 14 + (tag.posts|count * 2) }}px">
+            {{ tag.name }} ({{ tag.posts|count }})
+        </a>
+        {% endfor %}
+    </div>
+
+    <!-- Detailed Tag List -->
+    <div class="row">
+        {% for tag in tags %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <a href="{{ url_for('tags.tag_detail', tag_id=tag.id) }}">
+                            {{ tag.name }}
+                        </a>
+                        <span class="badge bg-primary ms-2">{{ tag.posts|count }}</span>
+                    </h5>
+
+                    {% if tag.posts %}
+                    <h6 class="mt-3 mb-2">Recent Posts:</h6>
+                    <ul class="list-group list-group-flush">
+                        {% for post in tag.posts[:3] %}
+                        <li class="list-group-item">
+                            <a href="{{ url_for('posts.post_detail', post_id=post.id) }}">
+                                {{ post.title }}
+                            </a>
+                            <small class="text-muted d-block">{{ post.created_at|datetimeformat }}</small>
+                        </li>
+                        {% endfor %}
+
+                        {% if tag.posts|count > 3 %}
+                        <li class="list-group-item text-center">
+                            <a href="{{ url_for('tags.tag_detail', tag_id=tag.id) }}" class="text-muted">
+                                +{{ (tag.posts|count) - 3 }} more...
+                            </a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                    {% else %}
+                    <p class="text-muted">No posts with this tag yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+    /* Tag Cloud Styles */
+    .tag-cloud {
+        text-align: center;
+        line-height: 2.5;
+    }
+    .tag-link {
+        margin: 0 8px;
+        text-decoration: none;
+        display: inline-block;
+    }
+    .tag-size-1 { color: #6c757d; }
+    .tag-size-2 { color: #0d6efd; }
+    .tag-size-3 { color: #dc3545; }
+    .tag-size-4 { color: #198754; }
+    .tag-size-5 { color: #ffc107; }
+</style>
+{% endblock %}

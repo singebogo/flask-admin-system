@@ -1,0 +1,164 @@
+<!-- templates/categories/list.html -->
+{% extends "base.html" %}
+
+{% block title %}All Categories{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>All Categories</h1>
+        {% if current_user.is_authenticated and current_user.can_manage_categories %}
+        <a href="{{ url_for('admin.categories') }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> New Category
+        </a>
+        {% endif %}
+    </div>
+
+    <!-- Categories Statistics -->
+    <div class="row mb-5">
+        <div class="col-md-4">
+            <div class="card text-white bg-primary mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Total Categories</h5>
+                    <p class="card-text display-4">{{ categories|count }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-success mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Most Active</h5>
+                    <p class="card-text">
+                        {% if categories %}
+                        {{ (categories|sort(attribute='posts|count', reverse=true))[0].name }}
+                        ({{ (categories|sort(attribute='posts|count', reverse=true))[0].posts|count }} posts)
+                        {% else %}
+                        N/A
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-info mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Recently Added</h5>
+                    <p class="card-text">
+                        {% if categories %}
+                        {{ (categories|sort(attribute='created_at', reverse=true))[0].name }}
+                        {% else %}
+                        N/A
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Categories List -->
+    <div class="row">
+        {% for category in categories %}
+        <div class="col-lg-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">
+                        <a href="{{ url_for('admin.categories', category_id=category.id) }}"
+                           class="text-decoration-none">
+                            {{ category.name }}
+                        </a>
+                    </h4>
+                    <span class="badge rounded-pill bg-secondary">{{ category.posts|count }} posts</span>
+                </div>
+                <div class="card-body">
+                    {% if category.description %}
+                    <p class="card-text">{{ category.description }}</p>
+                    {% endif %}
+
+                    {% if category.posts %}
+                    <h6 class="mt-3">Recent Posts:</h6>
+                    <div class="list-group list-group-flush">
+                        {% for post in category.posts[-3:]|reverse %}
+                        <a href="{{ url_for('posts.post_detail', post_id=post.id) }}"
+                           class="list-group-item list-group-item-action">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1">{{ post.title }}</h6>
+                                <small>{{ post.created_at|datetimeformat('%b %d') }}</small>
+                            </div>
+                            <small class="text-muted">
+                                By {{ post.author.username }}
+                                {% if post.comments %}
+                                · {{ post.comments|count }} comments
+                                {% endif %}
+                            </small>
+                        </a>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="alert alert-light mb-0">No posts in this category yet.</div>
+                    {% endif %}
+                </div>
+                <div class="card-footer bg-transparent">
+                    <small class="text-muted">
+                        Created {{ category.created_at|datetimeformat }}
+                    </small>
+                    {% if current_user.is_authenticated and current_user.can_manage_categories %}
+                    <div class="float-end">
+                        <a href="{{ url_for('admin.categories', category_id=category.id) }}"
+                           class="btn btn-sm btn-outline-secondary me-1">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <button class="btn btn-sm btn-outline-danger"
+                                onclick="confirmDelete('{{ url_for('categories.delete_category', category_id=category.id) }}', '{{ category.name }}')">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-12">
+            <div class="alert alert-info">No categories found.</div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirm Deletion</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete category "<span id="categoryName"></span>"?</p>
+                <p class="text-danger"><strong>Warning:</strong> This action cannot be undone!</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <a id="deleteButton" href="#" class="btn btn-danger">Delete</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function confirmDelete(url, name) {
+    document.getElementById('categoryName').textContent = name;
+    document.getElementById('deleteButton').href = url;
+    new bootstrap.Modal(document.getElementById('deleteModal')).show();
+}
+</script>
+
+<style>
+.card {
+    transition: transform 0.2s;
+}
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+}
+</style>
+{% endblock %}

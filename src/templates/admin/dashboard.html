@@ -1,0 +1,259 @@
+<!-- templates/admin/dashboard.html -->
+{% extends "base.html" %}
+{% block title %}ManaSystem 控制面板{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <!-- 页面标题 -->
+  <div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">控制面板</h1>
+    <a href="{{ url_for('admin.generate_report') }}" class="d-none d-sm-inline-block btn btn-sm btn-primary shadow-sm">
+      <i class="fas fa-download fa-sm text-white-50"></i> 生成报表
+    </a>
+  </div>
+
+  <!-- 数据概览卡片 -->
+  <div class="row">
+    <!-- 用户统计 -->
+    <div class="col-xl-3 col-md-6 mb-4">
+      <div class="card border-left-primary shadow h-100 py-2">
+        <div class="card-body">
+          <div class="row no-gutters align-items-center">
+            <div class="col mr-2">
+              <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                注册用户</div>
+              <div class="h5 mb-0 font-weight-bold text-gray-800">{{ user_count }}</div>
+            </div>
+            <div class="col-auto">
+              <i class="fas fa-users fa-2x text-gray-300"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-3 col-md-6 mb-4">
+    <div class="card border-left-{{ 'success' if system_status == 'normal' else 'danger' }} shadow h-100 py-2">
+      <div class="card-body">
+        <div class="row no-gutters align-items-center">
+          <div class="col mr-2">
+            <div class="text-xs font-weight-bold text-uppercase mb-1 text-{{ 'success' if system_status == 'normal' else 'danger' }}">
+              系统状态</div>
+            <button class="btn btn-link p-0" type="button" data-toggle="collapse" data-target="#systemDetails">
+              <h5 class="mb-0 font-weight-bold text-gray-800">
+                {% if system_status == 'normal' %}
+                <i class="fas fa-check-circle text-success"></i> 运行正常
+                {% else %}
+                <i class="fas fa-exclamation-triangle text-danger"></i> 需要检查
+                {% endif %}
+              </h5>
+            </button>
+          </div>
+          <div class="col-auto">
+            <i class="fas fa-server fa-2x text-gray-300"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 系统详情折叠面板 -->
+  <div class="collapse mt-2" id="systemDetails">
+    <div class="card card-body mb-4">
+      <table class="table table-sm">
+        <tr>
+          <th>数据库</th>
+          <td>{{ system_details.database }} 用户</td>
+          <td><span class="badge bg-success">正常</span></td>
+        </tr>
+        <tr>
+          <th>内存使用</th>
+          <td>{{ system_details.memory }}</td>
+          <td>
+            {% if system_details.memory|replace('%','')|int < 80 %}
+            <span class="badge bg-success">正常</span>
+            {% else %}
+            <span class="badge bg-warning">注意</span>
+            {% endif %}
+          </td>
+        </tr>
+        <tr>
+          <th>磁盘空间</th>
+          <td>{{ system_details.disk }}</td>
+          <td>
+            {% if system_details.disk|replace('%','')|int < 80 %}
+            <span class="badge bg-success">正常</span>
+            {% else %}
+            <span class="badge bg-warning">注意</span>
+            {% endif %}
+          </td>
+        </tr>
+      </table>
+      <small class="text-muted">最后检查: {{ system_details.last_check }}</small>
+    </div>
+  </div>
+    <!-- 内容统计 -->
+    <div class="col-xl-3 col-md-6 mb-4">
+      <div class="card border-left-success shadow h-100 py-2">
+        <div class="card-body">
+          <div class="row no-gutters align-items-center">
+            <div class="col mr-2">
+              <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                文章总数</div>
+              <div class="h5 mb-0 font-weight-bold text-gray-800">{{ post_count }}</div>
+            </div>
+            <div class="col-auto">
+              <i class="fas fa-file-alt fa-2x text-gray-300"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 系统状态 -->
+    <div class="col-xl-3 col-md-6 mb-4">
+      <div class="card border-left-info shadow h-100 py-2">
+        <div class="card-body">
+          <div class="row no-gutters align-items-center">
+            <div class="col mr-2">
+              <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                系统状态</div>
+              <div class="h5 mb-0 font-weight-bold text-gray-800">
+                {% if system_status == 'normal' %}
+                <span class="text-success">运行正常</span>
+                {% else %}
+                <span class="text-danger">需要维护</span>
+                {% endif %}
+              </div>
+            </div>
+            <div class="col-auto">
+              <i class="fas fa-server fa-2x text-gray-300"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 近期活动 -->
+    <div class="col-xl-3 col-md-6 mb-4">
+      <div class="card border-left-warning shadow h-100 py-2">
+        <div class="card-body">
+          <div class="row no-gutters align-items-center">
+            <div class="col mr-2">
+              <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                今日活跃</div>
+              <div class="h5 mb-0 font-weight-bold text-gray-800">{{ active_today }}</div>
+            </div>
+            <div class="col-auto">
+              <i class="fas fa-chart-line fa-2x text-gray-300"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 主要内容区域 -->
+  <div class="row">
+    <!-- 数据图表 -->
+    <div class="col-xl-8 col-lg-7">
+      <div class="card shadow mb-4">
+        <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+          <h6 class="m-0 font-weight-bold text-primary">访问量趋势</h6>
+        </div>
+        <div class="card-body">
+          <div class="chart-area">
+            <canvas id="visitsChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 快捷操作 -->
+    <div class="col-xl-4 col-lg-5">
+      <div class="card shadow mb-4">
+        <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+          <h6 class="m-0 font-weight-bold text-primary">快捷操作</h6>
+        </div>
+        <div class="card-body">
+          <div class="d-grid gap-2">
+            <a href="{{ url_for('admin.posts') }}" class="btn btn-light btn-icon-split mb-2">
+              <span class="icon text-gray-600">
+                <i class="fas fa-pen"></i>
+              </span>
+              <span class="text">新建文章</span>
+            </a>
+            <a href="{{ url_for('admin.user_list') }}" class="btn btn-light btn-icon-split mb-2">
+              <span class="icon text-gray-600">
+                <i class="fas fa-user-plus"></i>
+              </span>
+              <span class="text">添加用户</span>
+            </a>
+            <a href="{{ url_for('admin.backup') }}" class="btn btn-light btn-icon-split mb-2">
+              <span class="icon text-gray-600">
+                <i class="fas fa-database"></i>
+              </span>
+              <span class="text">数据备份</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 最近活动 -->
+      <div class="card shadow mb-4">
+        <div class="card-header py-3">
+          <h6 class="m-0 font-weight-bold text-primary">最近活动</h6>
+        </div>
+        <div class="card-body">
+          <div class="list-group list-group-flush">
+            {% for log in recent_activities %}
+            <div class="list-group-item list-group-item-action">
+              <div class="d-flex w-100 justify-content-between">
+                <small class="text-muted">{{ log.timestamp|datetimeformat }}</small>
+                <span class="badge bg-{{ 'success' if log.status == 'success' else 'danger' }}">
+                  {{ log.action }}
+                </span>
+              </div>
+              <p class="mb-1">{{ log.details }}</p>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<!-- Chart.js -->
+<script src="https://cdn.staticfile.net/Chart.js/3.9.1/chart.js"></script>
+
+<script>
+// 访问量图表
+document.addEventListener('DOMContentLoaded', function() {
+  const ctx = document.getElementById('visitsChart').getContext('2d');
+  const chart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: {{ visit_dates|safe }},
+      datasets: [{
+        label: '访问量',
+        data: {{ visit_counts|safe }},
+        backgroundColor: 'rgba(78, 115, 223, 0.05)',
+        borderColor: 'rgba(78, 115, 223, 1)',
+        pointBackgroundColor: 'rgba(78, 115, 223, 1)',
+        lineTension: 0.3
+      }]
+    },
+    options: {
+      scales: {
+        y: {
+          beginAtZero: true
+        }
+      }
+    }
+  });
+});
+</script>
+{% endblock %}

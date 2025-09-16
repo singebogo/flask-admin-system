@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}ManaSystem 用户详情{% endblock %}
+
+{% block content %}
+<!-- templates/user/profile.html -->
+<form method="POST" action="{{ url_for('auth.profile') }}">
+    {{ form.hidden_tag() }}
+
+    <div class="form-group">
+        {{ form.username.label }}
+        {{ form.username(class="form-control") }}
+        {% for error in form.username.errors %}
+            <small class="text-danger">{{ error }}</small>
+        {% endfor %}
+    </div>
+
+    <div class="form-group">
+        {{ form.email.label }}
+        {{ form.email(class="form-control") }}
+        {% for error in form.email.errors %}
+            <small class="text-danger">{{ error }}</small>
+        {% endfor %}
+    </div>
+
+    <div class="form-row">
+        <div class="col-md-4 form-group">
+            {{ form.current_password.label }}
+            {{ form.current_password(class="form-control") }}
+        </div>
+        <div class="col-md-4 form-group">
+            {{ form.new_password.label }}
+            {{ form.new_password(class="form-control") }}
+        </div>
+        <div class="col-md-4 form-group">
+            {{ form.confirm_password.label }}
+            {{ form.confirm_password(class="form-control") }}
+        </div>
+        {% for error in form.new_password.errors %}
+            <div class="col-12">
+                <small class="text-danger">{{ error }}</small>
+            </div>
+        {% endfor %}
+    </div>
+
+    <button type="submit" class="btn btn-primary">更新资料</button>
+</form>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}ManaSystem 角色管理{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="card">
+        <div class="card-header">
+            <h4 class="mb-0">添加新角色</h4>
+        </div>
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('admin.add_role') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="mb-3">
+                    {{ form.name.label(class="form-label") }}
+                    {{ form.name(class="form-control" + (' is-invalid' if form.name.errors else ''),
+                                placeholder="输入角色名称") }}
+                    {% for error in form.name.errors %}
+                    <div class="invalid-feedback">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                 <!-- 权限选择 -->
+            <div class="row mb-3">
+                <div class="col-12">
+                    <h5>权限设置</h5>
+
+                    {% for group_name, permissions in permission_groups.items() %}
+                    <div class="card mb-3">
+                        <div class="card-header">
+                            <h6 class="mb-0">{{ group_name }}</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                {% for perm in permissions %}
+                                <div class="col-md-4 mb-2">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox"
+                                               name="permissions" value="{{ perm.name }}"
+                                               id="perm-{{ perm.name }}">
+                                        <label class="form-check-label" for="perm-{{ perm.name }}">
+                                            <strong>{{ perm.name }}</strong>
+                                            <br>
+                                            <small class="text-muted">{{ perm.description }}</small>
+                                            <br>
+                                            <small class="text-muted">值: {{ perm.value }}</small>
+                                        </label>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <div class="form-check form-switch">
+                            {{ form.default(class="form-check-input", role="switch") }}
+                            {{ form.default.label(class="form-check-label") }}
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-check form-switch">
+                            {{ form.is_protected(class="form-check-input", role="switch") }}
+                            {{ form.is_protected.label(class="form-check-label") }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-plus-circle"></i> 创建角色
+                    </button>
+                    <a href="{{ url_for('admin.roles') }}" class="btn btn-secondary">
+                        <i class="fas fa-times-circle"></i> 取消
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

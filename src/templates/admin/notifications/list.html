@@ -1,0 +1,230 @@
+<!-- app/templates/admin/notifications/list.html -->
+{% extends "base.html" %}
+
+{% block title %}ManaSystem 通知中心 - 后台管理{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <div class="row mb-3">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}">控制台</a></li>
+                    <li class="breadcrumb-item active">通知中心</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-bell me-2"></i>我的通知
+                    </h5>
+                    <div class="card-tools">
+                        <div class="btn-group">
+                            <button type="button" class="btn btn-sm btn-outline-primary" id="markAllReadBtn">
+                                <i class="fas fa-check-double"></i> 全部已读
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-danger" id="clearAllBtn">
+                                <i class="fas fa-trash"></i> 清空
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th width="50px">类型</th>
+                                    <th>内容</th>
+                                    <th width="120px">状态</th>
+                                    <th width="150px">时间</th>
+                                    <th width="100px">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="notificationsTable">
+                                {% for notification in notifications.items %}
+                                <tr class="{{ 'table-active' if notification.status == 'unread' }}">
+                                    <td class="text-center">
+                                        <i class="{{ notification.icon }} text-{{ 'danger' if notification.is_important else 'primary' }}"></i>
+                                    </td>
+                                    <td>
+                                        <h6 class="mb-1 {{ 'fw-bold' if notification.status == 'unread' }}">
+                                            {{ notification.title }}
+                                            {% if notification.is_important %}
+                                            <span class="badge bg-danger ms-1">重要</span>
+                                            {% endif %}
+                                        </h6>
+                                        <p class="text-muted mb-0">{{ notification.content }}</p>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-{{ 'warning' if notification.status == 'unread' else 'success' }}">
+                                            {{ '未读' if notification.status == 'unread' else '已读' }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <small class="text-muted">{{ notification.time_ago }}</small>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            {% if notification.status == 'unread' %}
+                                            <button class="btn btn-outline-success mark-read-btn"
+                                                    data-id="{{ notification.id }}">
+                                                <i class="fas fa-check"></i>
+                                            </button>
+                                            {% endif %}
+                                            <button class="btn btn-outline-danger delete-btn"
+                                                    data-id="{{ notification.id }}">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="5" class="text-center py-4">
+                                        <i class="fas fa-bell-slash fa-2x text-muted mb-2"></i>
+                                        <p class="text-muted">暂无通知</p>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <!-- 分页 -->
+                    {% if notifications.pages > 1 %}
+                    <nav>
+                        <ul class="pagination justify-content-center mb-0">
+                            {% if notifications.has_prev %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('notifications.list', page=notifications.prev_num) }}">上一页</a>
+                            </li>
+                            {% endif %}
+
+                            {% for page_num in notifications.iter_pages() %}
+                            <li class="page-item {{ 'active' if page_num == notifications.page }}">
+                                <a class="page-link" href="{{ url_for('notifications.list', page=page_num) }}">{{ page_num }}</a>
+                            </li>
+                            {% endfor %}
+
+                            {% if notifications.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('notifications.list', page=notifications.next_num) }}">下一页</a>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script src="{{ url_for('static', filename='js/notifications.js') }}"></script>
+<script>
+    // 获取CSRF Token的函数
+function getCSRFToken() {
+    // 首先尝试从meta标签获取
+    const metaTag = document.querySelector('meta[name="csrf-token"]');
+    if (metaTag) {
+        return metaTag.content;
+    }
+
+    // 如果没有meta标签，尝试从隐藏的表单字段获取
+    const hiddenField = document.querySelector('input[name="csrf_token"]');
+    if (hiddenField) {
+        return hiddenField.value;
+    }
+
+    console.error('CSRF token not found');
+    return '';
+}
+// 列表页特定的JavaScript
+document.addEventListener('DOMContentLoaded', function() {
+    // 标记为已读
+    document.querySelectorAll('.mark-read-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const notificationId = this.dataset.id;
+            fetch(`/notifications/api/notifications/${notificationId}/read`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                     'X-CSRFToken': getCSRFToken(),
+                }
+            }).then(response => response.json())
+              .then(data => {
+                  if (data.message) {
+                      location.reload();
+                  }
+              });
+        });
+    });
+
+    // 删除通知
+    document.querySelectorAll('.delete-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            if (!confirm('确定要删除这条通知吗？')) return;
+
+            const notificationId = this.dataset.id;
+            fetch(`/notifications/api/notifications/${notificationId}`, {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCSRFToken()
+                }
+            }).then(response => response.json())
+              .then(data => {
+                  if (data.message) {
+                      location.reload();
+                  }
+              });
+        });
+    });
+
+    // 全部已读
+    document.getElementById('markAllReadBtn').addEventListener('click', function() {
+        fetch('/notifications/api/notifications/read-all', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                 'X-CSRFToken': getCSRFToken()
+            }
+        }).then(response => response.json())
+          .then(data => {
+              if (data.message) {
+                  location.reload();
+              }
+          });
+    });
+
+    // 清空所有通知
+    document.getElementById('clearAllBtn').addEventListener('click', function() {
+        if (!confirm('确定要清空所有通知吗？此操作不可恢复。')) return;
+
+        fetch('/notifications/api/notifications/clear-all', {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCSRFToken()
+            }
+        }).then(response => response.json())
+          .then(data => {
+              if (data.message) {
+                  location.reload();
+              }
+          });
+    });
+});
+</script>
+{% endblock %}

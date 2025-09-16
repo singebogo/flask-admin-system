@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}ManaSystem 站点设置{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <h4>站点设置</h4>
+  </div>
+
+  <div class="card-body">
+    <form method="POST">
+      {{ form.hidden_tag() }}
+
+      <div class="mb-3">
+        {{ form.site_name.label(class="form-label") }}
+        {{ form.site_name(class="form-control") }}
+      </div>
+
+      <div class="mb-3">
+        {{ form.site_url.label(class="form-label") }}
+        {{ form.site_url(class="form-control") }}
+      </div>
+
+      <div class="mb-3 form-check">
+        {{ form.maintenance_mode(class="form-check-input") }}
+        {{ form.maintenance_mode.label(class="form-check-label") }}
+      </div>
+
+      <button type="submit" class="btn btn-primary">保存设置</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

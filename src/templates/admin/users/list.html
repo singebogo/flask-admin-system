@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from "_macros.html" import render_pagination %}
+{% block title %}ManaSystem 用户管理{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header d-flex justify-content-between">
+    <h4>用户管理</h4>
+    <a href="{{ url_for('admin.add_user') }}" class="btn btn-sm btn-primary">
+      <i class="fas fa-plus"></i> 添加用户
+    </a>
+  </div>
+
+  <div class="card-body">
+    <table class="table table-hover">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>用户名</th>
+          <th>邮箱</th>
+          <th>角色</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for user in users.items %}
+        <tr>
+          <td>{{ user.id }}</td>
+          <td>{{ user.username }}</td>
+          <td>{{ user.email }}</td>
+          <td>{{ user.role_names }}</td>
+          <td>
+            <a href="{{ url_for('admin.edit_user', user_id=user.id) }}" class="btn btn-sm btn-info">
+                <i class="fas fa-edit"></i> 编辑
+            </a>
+
+            <form action="{{ url_for('admin.delete_user', user_id=user.id) }}" method="POST" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-sm btn-danger"
+                        onclick="return confirm('确定要删除用户 {{ user.username }} 吗？此操作不可恢复。')">
+                    <i class="fas fa-trash"></i> 删除
+                </button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <!-- 分页 -->
+    {{ render_pagination(users, 'admin.user_list') }}
+  </div>
+</div>
+{% endblock %}

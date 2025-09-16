@@ -1,0 +1,38 @@
+<tr class="{% if is_child %}table-active{% endif %}">
+    <td>
+        {% if is_child %}↳ {% endif %}
+        <i class="{{ menu.icon }} me-2"></i>
+        {{ menu.name }}
+    </td>
+    <td>{{ menu.icon }}</td>
+    <td>{{ menu.url }}</td>
+    <td>{{ menu.order }}</td>
+    <td>
+        {% if menu.required_permission > 0 %}
+        <span class="badge bg-info">{{ menu.required_permission }}</span>
+        {% else %}
+        <span class="text-muted">无限制</span>
+        {% endif %}
+    </td>
+    <td>
+        {% if menu.is_active %}
+        <span class="badge bg-success">激活</span>
+        {% else %}
+        <span class="badge bg-secondary">禁用</span>
+        {% endif %}
+    </td>
+    <td>
+        <div class="btn-group btn-group-sm">
+            <a href="{{ url_for('menus.edit_menu', menu_id=menu.id) }}"
+               class="btn btn-info">
+                <i class="fas fa-edit"></i>
+            </a>
+            {% if not menu.is_system %}
+            <button class="btn btn-danger"
+                    onclick="confirmDelete({{ menu.id }})">
+                <i class="fas fa-trash"></i>
+            </button>
+            {% endif %}
+        </div>
+    </td>
+</tr>

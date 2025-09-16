@@ -1,0 +1,909 @@
+{% extends "base.html" %}
+
+{% block title %}ManaSystem 权限管理 - 后台管理{% endblock %}
+{% block css %}
+    <style>
+      /*保模态框内容区域有相对定位 */
+        .modal-body {
+            position: relative;
+            min-height: 300px; /* 提供足够空间 */
+        }
+
+        /* 新建分类容器样式 */
+        #newCategoryContainer {
+            display: none;
+            position: absolute;
+            top: 23%;
+            left: 15%;
+            width: 71%;
+            background: white;
+            padding: 1rem;
+            border-radius: 0.375rem;
+            box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.2);
+            z-index: 1060;
+            border: 1px solid rgba(0, 0, 0, 0.175);
+        }
+
+        /* 当显示新建分类时，降低其他内容的透明度 */
+        .modal-body.category-editing > *:not(#newCategoryContainer) {
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        /* 确保输入框可以获得焦点 */
+        #newCategoryName:focus {
+            box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+            border-color: #86b7fe;
+            outline: 0;
+        }
+
+        /* 响应式调整 */
+        @media (max-width: 576px) {
+            #newCategoryContainer {
+                padding: 0.75rem;
+                margin: 0 -1rem; /* 在移动端扩展到模态框边缘 */
+                border-radius: 0;
+                border-left: none;
+                border-right: none;
+            }
+        }
+        </style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-3">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}">控制台</a></li>
+                    <li class="breadcrumb-item active">权限管理</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <!-- 操作按钮区域 -->
+    <div class="row mb-3">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <h2 class="h4 mb-0">权限管理</h2>
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#permissionModal" id="addPermissionBtn">
+                    <i class="fas fa-plus me-1"></i> 新增权限
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-key me-2"></i>系统权限配置
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <!-- 权限组导航 -->
+                    <ul class="nav nav-pills mb-4" id="permissionTabs" role="tablist">
+                        {% for group_name, permissions in permission_groups.items() %}
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link {% if loop.first %}active{% endif %}"
+                                    id="{{ group_name }}-tab" data-bs-toggle="tab"
+                                    data-bs-target="#{{ group_name }}" type="button" role="tab">
+                                {{ group_name|title }}权限组
+                                <span class="badge bg-secondary ms-1">{{ permissions|length }}</span>
+                            </button>
+                        </li>
+                        {% endfor %}
+                    </ul>sql
+
+                    <!-- 权限组内容 -->
+                    <div class="tab-content" id="permissionTabContent">
+                        {% for group_name, permissions in permission_groups.items() %}
+                        <div class="tab-pane fade {% if loop.first %}show active{% endif %}"
+                             id="{{ group_name }}" role="tabpanel">
+                            <div class="row">
+                                {% for perm in permissions %}
+                                <div class="col-md-6 col-lg-4 mb-3">
+                                    <div class="card h-100">
+                                        <div class="card-header d-flex justify-content-between align-items-center">
+                                            <h6 class="card-title mb-0">
+                                                <i class="fas fa-lock me-2"></i>{{ perm.name }}
+                                            </h6>
+                                            <div class="btn-group">
+                                                <button class="btn btn-sm btn-outline-primary edit-permission"
+                                                        data-permission-id="{{ perm.id }}"
+                                                        data-bs-toggle="tooltip" title="编辑权限">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                                <button class="btn btn-sm btn-outline-danger delete-permission"
+                                                        data-permission-id="{{ perm.id }}"
+                                                        data-permission-name="{{ perm.name }}"
+                                                        data-bs-toggle="tooltip" title="删除权限">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div class="card-body">
+                                            <p class="card-text">{{ perm.description }}</p>
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <small class="text-muted">值: {{ perm.value }}</small>
+                                                <span class="badge bg-info">0b{{ "%08d" | format(perm.value | int) }}</span>
+                                            </div>
+                                        </div>
+                                        <div class="card-footer">
+                                            <small class="text-muted">
+                                                权限组: <strong>{{ group_name }}</strong>
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 权限统计 -->
+    <div class="row mt-4">
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h3>{{ all_permissions|length }}</h3>
+                    <p class="text-muted">总权限数量</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h3>{{ permission_groups|length }}</h3>
+                    <p class="text-muted">权限组数量</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h3>{{ (all_permissions|length / permission_groups|length)|round(1) }}</h3>
+                    <p class="text-muted">平均每组权限</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 权限编辑/新增模态框 -->
+<div class="modal fade" id="permissionModal" tabindex="-1" aria-labelledby="permissionModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="permissionModalLabel">新增权限</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="permissionForm">
+                <div class="modal-body">
+                     <!-- 添加CSRF令牌字段 -->
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" id="permissionId" name="id" value="">
+                    <div class="mb-3">
+                        <label for="permissionName" class="form-label">权限名称</label>
+                        <input type="text" class="form-control" id="permissionName" name="name" required>
+                        <div class="form-text">唯一的权限名称，如：ADMIN</div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="permissionCode" class="form-label">权限代码</label>
+                        <input type="text" class="form-control" id="permissionCode" name="code" required>
+                        <div class="form-text">唯一的权限代码，如：system_admin</div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="permissionValue" class="form-label">权限值</label>
+                        <div class="input-group">
+                            <input type="number" class="form-control" id="permissionValue" name="value" required min="1" readonly>
+                            <button type="button" class="btn btn-outline-secondary" id="calculateNextValue">
+                                <i class="fas fa-calculator"></i> 计算下一个值
+                            </button>
+                        </div>
+                        <div class="form-text">权限值应为2的幂次方(1, 2, 4, 8, 16, ...)</div>
+                        <div id="valueHelp" class="form-text text-info"></div>
+                    </div>
+                     <!-- 新建分类容器 - 修改为使用Bootstrap的绝对定位类 -->
+                    <div class="position-absolute bg-white rounded shadow"
+                         id="newCategoryContainer"
+                         style="display: none; z-index: 1060;">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <label class="form-label mb-0 fw-bold text-primary">新建分类</label>
+                            <button type="button" class="btn-close" id="closeNewCategory"></button>
+                        </div>
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="newCategoryName" placeholder="输入新分类名称" autocomplete="off">
+                            <button type="button" class="btn btn-success" id="confirmNewCategory">
+                                <i class="fas fa-check"></i> 确认
+                            </button>
+                            <button type="button" class="btn btn-secondary" id="cancelNewCategory">
+                                <i class="fas fa-times"></i> 取消
+                            </button>
+                        </div>
+                        <small class="form-text text-muted">请输入一个新的分类名称</small>
+                    </div>
+                    <div class="mb-3">
+                        <label for="permissionCategory" class="form-label">权限分类</label>
+                        <select class="form-select" id="permissionCategory" name="category">
+                            <option value="">无分类</option>
+                            <!-- 分类将通过AJAX动态加载 -->
+                        </select>
+                        <button type="button" class="btn btn-outline-secondary" id="toggleNewCategory">
+                            <i class="fas fa-plus"></i> 新建分类
+                        </button>
+                    </div>
+                    <div class="mb-3" id="newGroupContainer" style="display: none;">
+                        <label for="newGroupName" class="form-label">新权限组名称</label>
+                        <input type="text" class="form-control" id="newGroupName" name="new_group">
+                    </div>
+                    <div class="mb-3">
+                        <label for="permissionDescription" class="form-label">权限描述</label>
+                        <textarea class="form-control" id="permissionDescription" name="description" rows="3"></textarea>
+                    </div>
+                    <div class="mb-3 form-check" id="activeFieldContainer">
+                        <input type="checkbox" class="form-check-input" id="permissionActive" name="is_active" checked>
+                        <label class="form-check-label" for="permissionActive">是否激活</label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-primary" id="savePermissionBtn">
+                        <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true" style="display: none;"></span>
+                        保存权限
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+<!-- 删除确认模态框 -->
+<div class="modal fade" id="deleteConfirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">确认删除</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>确定要删除权限 "<span id="deletePermissionName"></span>" 吗？此操作不可恢复。</p>
+                <div id="deleteError" class="alert alert-danger mt-3" style="display: none;"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteButton">
+                    <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true" style="display: none;"></span>
+                    确认删除
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script>
+    // 激活标签页功能
+    const triggerTabList = document.querySelectorAll('#permissionTabs button')
+    triggerTabList.forEach(triggerEl => {
+        new bootstrap.Tab(triggerEl)
+    })
+    // 在头部添加CSRF令牌meta标签（如果尚未存在）
+    if (!document.querySelector('meta[name="csrf-token"]')) {
+        const meta = document.createElement('meta');
+        meta.name = 'csrf-token';
+        meta.content = getCSRFToken();
+        document.head.appendChild(meta);
+    }
+
+    // 添加字段唯一性检查函数
+    async function checkFieldUnique(field, value, excludeId = null) {
+        try {
+            const params = new URLSearchParams({
+                field: field,
+                value: value,
+                exclude_id: excludeId || ''
+            });
+
+            const response = await fetch(`/permission/check-unique?${params}`);
+            const data = await response.json();
+
+            return data;
+        } catch (error) {
+            console.error('检查唯一性失败:', error);
+            return { exists: false, unique: true };
+        }
+    }
+
+    // 修改AJAX请求头设置
+    function setupCSRF(headers = {}) {
+        const token = getCSRFToken();
+        if (token) {
+            headers['X-CSRFToken'] = token;
+        }
+        return headers;
+    }
+    // 获取CSRF令牌的函数
+    function getCSRFToken() {
+        return document.querySelector('input[name="csrf_token"]')?.value ||
+               document.querySelector('meta[name="csrf-token"]')?.content;
+    }
+    // 初始化工具提示
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl)
+    })
+
+    // 新建权限组选项显示/隐藏
+    document.getElementById('permissionCategory').addEventListener('change', function() {
+        const newGroupContainer = document.getElementById('newGroupContainer');
+        newGroupContainer.style.display = this.value === 'new_group' ? 'block' : 'none';
+    });
+
+    // 删除权限按钮点击事件
+    document.querySelectorAll('.delete-permission').forEach(button => {
+        button.addEventListener('click', function() {
+            const permissionId = this.getAttribute('data-permission-id');
+            const permissionName = this.getAttribute('data-permission-name');
+
+            document.getElementById('deletePermissionName').textContent = permissionName;
+            document.getElementById('deleteError').style.display = 'none';
+
+            const deleteModal = new bootstrap.Modal(document.getElementById('deleteConfirmModal'));
+            deleteModal.show();
+
+            document.getElementById('confirmDeleteButton').onclick = function() {
+                const deleteBtn = document.getElementById('confirmDeleteButton');
+                const spinner = deleteBtn.querySelector('.spinner-border-sm');
+                const btnText = deleteBtn.querySelector('.btn-text');
+
+                // 显示加载状态
+                spinner.style.display = 'inline-block';
+                deleteBtn.disabled = true;
+
+                // 发送删除请求
+                fetch(`/permission/delete/${encodeURIComponent(permissionId)}`, {
+                    method: 'POST',
+                    headers: setupCSRF({
+                        'Content-Type': 'application/json',
+                         }),
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        document.getElementById('deleteError').textContent = data.message || data.error;
+                        document.getElementById('deleteError').style.display = 'block';
+                    } else {
+                        deleteModal.hide();
+                        alert('权限删除成功!');
+                        location.reload(); // 刷新页面
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    document.getElementById('deleteError').textContent = '删除失败: ' + error.message;
+                    document.getElementById('deleteError').style.display = 'block';
+                })
+                .finally(() => {
+                    spinner.style.display = 'none';
+                    deleteBtn.disabled = false;
+                });
+            };
+        });
+    });
+
+    // 表单提交处理
+    // 修改表单提交处理
+    document.getElementById('permissionForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        // 检查是否正在使用新建分类
+        const newCategoryContainer = document.getElementById('newCategoryContainer');
+        const newCategoryName = document.getElementById('newCategoryName').value.trim();
+
+        let selectedCategory = document.getElementById('permissionCategory').value;
+
+        // 如果新建分类输入框可见且有内容，使用新建的分类
+        if (newCategoryContainer.style.display === 'block' && newCategoryName) {
+            selectedCategory = newCategoryName;
+
+            // 检查分类是否已存在
+            const categorySelect = document.getElementById('permissionCategory');
+            const existingCategories = Array.from(categorySelect.options).map(opt => opt.value);
+
+            if (existingCategories.includes(newCategoryName)) {
+                alert('该分类已存在');
+                return;
+            }
+        }
+
+        const permissionId = document.getElementById('permissionId').value;
+        const isEditMode = !!permissionId;
+        const saveBtn = document.getElementById('savePermissionBtn');
+        const spinner = saveBtn.querySelector('.spinner-border-sm');
+
+        // 显示加载状态
+        spinner.style.display = 'inline-block';
+        saveBtn.disabled = true;
+
+        // 收集表单数据
+        const formData = {
+            name: document.getElementById('permissionName').value,
+            code: document.getElementById('permissionCode').value,
+            value: parseInt(document.getElementById('permissionValue').value),
+            description: document.getElementById('permissionDescription').value,
+            category: selectedCategory, // 使用处理后的分类
+            is_active: document.getElementById('permissionActive').checked,
+            csrf_token: getCSRFToken()
+        };
+
+        try {
+            // 检查字段唯一性
+            const nameCheck = await checkFieldUnique('name', formData.name, isEditMode ? permissionId : null);
+            if (nameCheck.exists) {
+                alert('权限名称已存在，请使用其他名称');
+                return;
+            }
+
+            const codeCheck = await checkFieldUnique('code', formData.code, isEditMode ? permissionId : null);
+            if (codeCheck.exists) {
+                alert('权限代码已存在，请使用其他代码');
+                return;
+            }
+
+            const valueCheck = await checkFieldUnique('value', formData.value, isEditMode ? permissionId : null);
+            if (valueCheck.exists) {
+                alert('权限值已存在，请使用其他值');
+                return;
+            }
+
+            // 确定API端点和HTTP方法
+            const url = isEditMode ? `/permission/update/${permissionId}` : '/permission/create';
+
+            // 发送请求
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: setupCSRF({
+                    'Content-Type': 'application/json',
+                }),
+                body: JSON.stringify(formData)
+            });
+
+            const data = await response.json();
+
+            if (data.error) {
+                alert(`操作失败: ${data.error}`);
+            } else {
+                const modal = bootstrap.Modal.getInstance(document.getElementById('permissionModal'));
+                modal.hide();
+                alert(data.message);
+                location.reload();
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('操作失败: ' + error.message);
+        } finally {
+            spinner.style.display = 'none';
+            saveBtn.disabled = false;
+        }
+    });
+
+        // 加载权限分类
+    async function loadCategories() {
+        try {
+            const response = await fetch('/permission/categories');
+            const data = await response.json();
+
+            const categorySelect = document.getElementById('permissionCategory');
+            // 清空现有选项（保留"无分类"选项）
+            while (categorySelect.options.length > 1) {
+                categorySelect.remove(1);
+            }
+
+            // 添加分类选项
+            data.categories.forEach(category => {
+                const option = document.createElement('option');
+                option.value = category;
+                option.textContent = category;
+                categorySelect.appendChild(option);
+            });
+        } catch (error) {
+            console.error('加载分类失败:', error);
+        }
+    }
+
+    // 页面加载时加载分类
+    document.addEventListener('DOMContentLoaded', function() {
+        loadCategories().then(() => {
+            setupCategorySearch();
+        });
+    });
+
+
+    // 获取当前最大权限值并计算下一个值
+    async function calculateNextPermissionValue() {
+        try {
+            const response = await fetch('/permission/max-value');
+            const data = await response.json();
+
+            if (data.error) {
+                throw new Error(data.error);
+            }
+
+            const currentMaxValue = data.max_value || 0;
+            let nextValue;
+
+            if (currentMaxValue === 0) {
+                // 如果没有权限，从1开始
+                nextValue = 1;
+            } else {
+                // 计算下一个2的幂次方值
+                nextValue = currentMaxValue * 2;
+
+                // 确保是2的幂次方（安全检查）
+                if ((nextValue & (nextValue - 1)) !== 0) {
+                    // 如果不是2的幂次方，找到下一个2的幂次方
+                    nextValue = Math.pow(2, Math.ceil(Math.log2(nextValue)));
+                }
+            }
+
+            return nextValue;
+        } catch (error) {
+            console.error('计算权限值失败:', error);
+            // 默认返回一个安全值
+            return 1;
+        }
+    }
+
+    // 计算下一个权限值按钮点击事件
+    document.getElementById('calculateNextValue').addEventListener('click', async function() {
+        const valueInput = document.getElementById('permissionValue');
+        const valueHelp = document.getElementById('valueHelp');
+
+        // 显示加载状态
+        const originalText = this.innerHTML;
+        this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 计算中...';
+        this.disabled = true;
+
+        try {
+            const nextValue = await calculateNextPermissionValue();
+            valueInput.value = nextValue;
+
+            // 显示二进制表示
+            const binaryValue = nextValue.toString(2);
+            valueHelp.innerHTML = `二进制: 0b${binaryValue} | 十进制: ${nextValue}`;
+
+        } catch (error) {
+            console.error('计算权限值失败:', error);
+            valueHelp.innerHTML = '<span class="text-danger">计算失败，请手动输入</span>';
+        } finally {
+            // 恢复按钮状态
+            this.innerHTML = originalText;
+            this.disabled = false;
+        }
+    });
+
+    // 手动输入时的验证
+    document.getElementById('permissionValue').addEventListener('input', function() {
+        const value = parseInt(this.value);
+        const valueHelp = document.getElementById('valueHelp');
+
+        if (isNaN(value) || value < 1) {
+            valueHelp.innerHTML = '<span class="text-danger">请输入有效的正整数值</span>';
+            return;
+        }
+
+        // 检查是否为2的幂次方
+        if ((value & (value - 1)) !== 0) {
+            valueHelp.innerHTML = '<span class="text-warning">警告：该值不是2的幂次方，建议使用计算功能</span>';
+        } else {
+            const binaryValue = value.toString(2);
+            valueHelp.innerHTML = `二进制: 0b${binaryValue} | 有效值 ✓`;
+        }
+    });
+
+    // 新增权限时自动计算下一个值
+    document.getElementById('addPermissionBtn').addEventListener('click', async function() {
+        document.getElementById('permissionModalLabel').textContent = '新增权限';
+        document.getElementById('permissionForm').reset();
+        document.getElementById('permissionId').value = '';
+        document.getElementById('newGroupContainer').style.display = 'none';
+        document.getElementById('activeFieldContainer').style.display = 'none'; // 新增时隐藏激活状态
+
+        // 自动计算下一个权限值
+        const valueInput = document.getElementById('permissionValue');
+        const valueHelp = document.getElementById('valueHelp');
+
+        valueInput.value = '计算中...';
+
+        try {
+            const nextValue = await calculateNextPermissionValue();
+            valueInput.value = nextValue;
+
+            // 显示二进制表示
+            const binaryValue = nextValue.toString(2);
+            valueHelp.innerHTML = `二进制: 0b${binaryValue} | 十进制: ${nextValue}`;
+
+        } catch (error) {
+            console.error('自动计算权限值失败:', error);
+            valueInput.value = '';
+            valueHelp.innerHTML = '<span class="text-danger">自动计算失败，请手动输入或点击计算按钮</span>';
+        }
+    });
+
+    // 编辑权限时显示激活状态字段
+    document.querySelectorAll('.edit-permission').forEach(button => {
+        button.addEventListener('click', function() {
+            const permissionId = this.getAttribute('data-permission-id');
+
+            // 显示加载状态
+            const modal = new bootstrap.Modal(document.getElementById('permissionModal'));
+            document.getElementById('permissionModalLabel').textContent = '加载中...';
+            document.getElementById('activeFieldContainer').style.display = 'block'; // 编辑时显示激活状态
+            modal.show();
+
+            // 通过AJAX获取权限数据
+            fetch(`/permission/api/${permissionId}`, {
+                headers: setupCSRF()
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('获取权限数据失败');
+                }
+                return response.json();
+            })
+            .then(data => {
+                // 填充表单数据
+                document.getElementById('permissionModalLabel').textContent = '编辑权限';
+                document.getElementById('permissionId').value = data.id;
+                document.getElementById('permissionName').value = data.name;
+                document.getElementById('permissionCode').value = data.code;
+                document.getElementById('permissionValue').value = data.value;
+                document.getElementById('permissionDescription').value = data.description;
+                document.getElementById('permissionActive').checked = data.is_active;
+
+                // 设置分类
+                const categorySelect = document.getElementById('permissionCategory');
+                if (data.category) {
+                    categorySelect.value = data.category;
+                } else {
+                    categorySelect.value = '';
+                }
+
+                // 显示二进制表示
+                const binaryValue = data.value.toString(2);
+                document.getElementById('valueHelp').innerHTML = `二进制: 0b${binaryValue} | 十进制: ${data.value}`;
+
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('获取权限数据失败: ' + error.message);
+                modal.hide();
+            });
+        });
+    });
+
+    // 重置模态框当关闭时
+    document.getElementById('permissionModal').addEventListener('hidden.bs.modal', function () {
+        document.getElementById('permissionModalLabel').textContent = '新增权限';
+        document.getElementById('permissionForm').reset();
+        document.getElementById('newGroupContainer').style.display = 'none';
+        document.getElementById('activeFieldContainer').style.display = 'none';
+        document.getElementById('valueHelp').innerHTML = '';
+        const saveBtn = document.getElementById('savePermissionBtn');
+        saveBtn.disabled = false;
+        saveBtn.querySelector('.spinner-border-sm').style.display = 'none';
+
+        document.getElementById('newCategoryContainer').style.display = 'none';
+        document.getElementById('permissionCategory').disabled = false;
+        document.getElementById('toggleNewCategory').innerHTML = '<i class="fas fa-plus"></i> 新建分类';
+        document.getElementById('toggleNewCategory').classList.remove('btn-outline-primary');
+        document.getElementById('toggleNewCategory').classList.add('btn-outline-secondary');
+        document.getElementById('newCategoryName').value = '';
+        document.getElementById('permissionCategory').value = '';
+
+
+        const newCategoryContainer = document.getElementById('newCategoryContainer');
+        if (newCategoryContainer.style.display === 'block' &&
+            !newCategoryContainer.contains(e.target) &&
+            e.target.id !== 'toggleNewCategory') {
+            // 可以添加确认提示，或者直接隐藏
+            hideNewCategory();
+        }
+
+    });
+
+    // 点击模态框外部时隐藏新建分类（可选）
+    document.getElementById('permissionModal').addEventListener('click', function(e) {
+        const newCategoryContainer = document.getElementById('newCategoryContainer');
+        const toggleBtn = document.getElementById('toggleNewCategory');
+
+        if (newCategoryContainer.style.display === 'block' &&
+            !newCategoryContainer.contains(e.target) &&
+            e.target !== toggleBtn) {
+            hideNewCategory();
+        }
+    });
+
+    // 阻止点击新建分类容器时的事件冒泡
+    document.getElementById('newCategoryContainer').addEventListener('click', function(e) {
+        e.stopPropagation();
+    });
+
+    // 回车键确认新建分类
+    document.getElementById('newCategoryName').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            document.getElementById('confirmNewCategory').click();
+        }
+    });
+
+    // ESC键取消新建分类
+    document.addEventListener('keydown', function(e) {
+        const newCategoryContainer = document.getElementById('newCategoryContainer');
+        if (e.key === 'Escape' && newCategoryContainer.style.display === 'block') {
+            hideNewCategory();
+        }
+    });
+
+
+    // 新建分类功能
+    document.getElementById('toggleNewCategory').addEventListener('click', function() {
+        const newCategoryContainer = document.getElementById('newCategoryContainer');
+        const categorySelect = document.getElementById('permissionCategory');
+        const modalBody = document.querySelector('.modal-body');
+
+        if (newCategoryContainer.style.display === 'none') {
+            showNewCategory();
+        } else {
+            // 隐藏新建分类输入框
+            hideNewCategory();
+        }
+    });
+
+    // 关闭新建分类
+    document.getElementById('closeNewCategory').addEventListener('click', function() {
+        hideNewCategory();
+    });
+
+    // 确认新建分类
+    document.getElementById('confirmNewCategory').addEventListener('click', function() {
+        const newCategoryName = document.getElementById('newCategoryName').value.trim();
+
+        if (!newCategoryName) {
+            alert('请输入分类名称');
+            return;
+        }
+
+        // 检查分类是否已存在
+        const categorySelect = document.getElementById('permissionCategory');
+        const existingCategories = Array.from(categorySelect.options).map(opt => opt.value);
+
+        if (existingCategories.includes(newCategoryName)) {
+            alert('该分类已存在');
+            return;
+        }
+
+        // 添加新分类到下拉框
+        const option = document.createElement('option');
+        option.value = newCategoryName;
+        option.textContent = newCategoryName;
+        option.selected = true;
+        categorySelect.appendChild(option);
+
+        // 隐藏新建分类输入框
+        hideNewCategory();
+
+        // 可选：保存新分类到服务器
+        saveNewCategoryToServer(newCategoryName);
+    });
+
+    // 取消新建分类
+    document.getElementById('cancelNewCategory').addEventListener('click', function() {
+        document.getElementById('newCategoryContainer').style.display = 'none';
+        document.getElementById('permissionCategory').disabled = false;
+        document.getElementById('toggleNewCategory').innerHTML = '<i class="fas fa-plus"></i> 新建分类';
+        document.getElementById('toggleNewCategory').classList.remove('btn-outline-primary');
+        document.getElementById('toggleNewCategory').classList.add('btn-outline-secondary');
+        document.getElementById('newCategoryName').value = '';
+        hideNewCategory();
+    });
+
+    // 保存新分类到服务器（可选）
+    async function saveNewCategoryToServer(categoryName) {
+        try {
+            // 这里可以添加API调用将新分类保存到服务器
+            // 例如：await fetch('/permission/categories', { method: 'POST', body: JSON.stringify({ name: categoryName }) });
+            console.log('新分类已创建:', categoryName);
+        } catch (error) {
+            console.error('保存分类失败:', error);
+        }
+    }
+
+    // 添加分类搜索功能
+    function setupCategorySearch() {
+        const categorySelect = document.getElementById('permissionCategory');
+        const originalOptions = Array.from(categorySelect.options);
+
+        // 创建搜索输入框
+        const searchContainer = document.createElement('div');
+        searchContainer.className = 'mb-2';
+        searchContainer.innerHTML = `
+            <input type="text" class="form-control form-control-sm"
+                   id="categorySearch" placeholder="搜索分类...">
+        `;
+
+        categorySelect.parentNode.insertBefore(searchContainer, categorySelect);
+
+        // 搜索功能
+        document.getElementById('categorySearch').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+
+            // 清空现有选项（保留"无分类"选项）
+            while (categorySelect.options.length > 1) {
+                categorySelect.remove(1);
+            }
+
+            // 过滤并添加匹配的选项
+            originalOptions.forEach(option => {
+                if (option.value === '' || option.text.toLowerCase().includes(searchTerm)) {
+                    categorySelect.appendChild(option.cloneNode(true));
+                }
+            });
+        });
+    }
+    // 隐藏新建分类的函数
+    function hideNewCategory() {
+        const newCategoryContainer = document.getElementById('newCategoryContainer');
+        const categorySelect = document.getElementById('permissionCategory');
+        const modalBody = document.querySelector('.modal-body');
+        const toggleBtn = document.getElementById('toggleNewCategory');
+
+        newCategoryContainer.style.display = 'none';
+        categorySelect.disabled = false;
+        toggleBtn.innerHTML = '<i class="fas fa-plus"></i> 新建分类';
+        toggleBtn.classList.remove('btn-outline-primary');
+        toggleBtn.classList.add('btn-outline-secondary');
+        document.getElementById('newCategoryName').value = '';
+
+        // 移除编辑状态类
+        modalBody.classList.remove('category-editing');
+    }
+
+    function showNewCategory() {
+        const newCategoryContainer = document.getElementById('newCategoryContainer');
+        const modalBody = document.querySelector('.modal-body');
+        const toggleBtn = document.getElementById('toggleNewCategory');
+
+        // 显示新建分类容器
+        newCategoryContainer.style.display = 'block';
+        toggleBtn.innerHTML = '<i class="fas fa-list"></i> 选择分类';
+        toggleBtn.classList.remove('btn-outline-secondary');
+        toggleBtn.classList.add('btn-outline-primary');
+
+        // 添加编辑状态类
+        modalBody.classList.add('category-editing');
+
+        // 关键修复：使用setTimeout确保DOM更新后再聚焦
+        setTimeout(() => {
+            const input = document.getElementById('newCategoryName');
+            input.focus();
+            input.select();
+        }, 50);
+    }
+
+
+
+</script>
+{% endblock %}

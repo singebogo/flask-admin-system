@@ -1,0 +1,57 @@
+<!-- templates/email/report_notification.html -->
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; }
+        .container { max-width: 600px; margin: 0 auto; }
+        .header { background-color: #f8f9fa; padding: 20px; text-align: center; }
+        .content { padding: 20px; }
+        .footer { margin-top: 20px; font-size: 0.9em; color: #6c757d; }
+        .stat-card {
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h2>{{ config.APP_NAME }} 系统报表</h2>
+            <p>生成时间: {{ stats.generated_at.strftime('%Y-%m-%d %H:%M') }}</p>
+        </div>
+
+        <div class="content">
+            <p>尊敬的 {{ recipient }}：</p>
+            <p>以下是您的系统统计报表摘要：</p>
+
+            <div class="stat-card">
+                <h3>👥 用户统计</h3>
+                <ul>
+                    <li>总用户数: {{ stats.user_stats.total }}</li>
+                    <li>新增用户: {{ stats.user_stats.new }}</li>
+                    <li>活跃用户: {{ stats.user_stats.active }}</li>
+                </ul>
+            </div>
+
+            <div class="stat-card">
+                <h3>📝 内容统计</h3>
+                <ul>
+                    <li>文章总数: {{ stats.content_stats.posts.total }}</li>
+                    <li>新增文章: {{ stats.content_stats.posts.new }}</li>
+                    <li>通过评论: {{ stats.content_stats.comments.approved }}</li>
+                </ul>
+            </div>
+
+            <p>详细数据请查看附件PDF报表。</p>
+        </div>
+
+        <div class="footer">
+            <p>此邮件为系统自动发送，请勿直接回复。</p>
+            <p>© {{ stats.generated_at.year }} {{ config.APP_NAME }}</p>
+        </div>
+    </div>
+</body>
+</html>

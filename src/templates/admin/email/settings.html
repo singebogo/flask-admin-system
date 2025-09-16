@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+  <h2>Email Settings</h2>
+  <form method="POST">
+    {{ form.hidden_tag() }}
+
+    <div class="form-group">
+      {{ form.mail_server.label }}
+      {{ form.mail_server(class="form-control") }}
+    </div>
+
+    <div class="form-group">
+      {{ form.mail_port.label }}
+      {{ form.mail_port(class="form-control") }}
+    </div>
+
+    <div class="form-check mb-3">
+      {{ form.mail_use_tls(class="form-check-input") }}
+      {{ form.mail_use_tls.label(class="form-check-label") }}
+    </div>
+
+    <div class="form-group">
+      {{ form.mail_username.label }}
+      {{ form.mail_username(class="form-control") }}
+    </div>
+
+    <div class="form-group">
+      {{ form.mail_password.label }}
+      {{ form.mail_password(class="form-control", placeholder="Leave blank to keep current") }}
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save Settings</button>
+    <a href="{{ url_for('email.test_email') }}" class="btn btn-secondary">Test Email</a>
+  </form>
+{% endblock %}

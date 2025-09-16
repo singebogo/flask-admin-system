@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}ManaSystem 角色管理- 编辑{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="card">
+        <div class="card-header">
+            <h4 class="mb-0">Edit Role: {{ role.name }}</h4>
+        </div>
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('admin.edit_role', role_id=role.id) }}">
+                {{ form.hidden_tag() }}
+
+                <div class="mb-3">
+                    {{ form.name.label(class="form-label") }}
+                    {{ form.name(class="form-control" + (' is-invalid' if form.name.errors else '')) }}
+                    {% for error in form.name.errors %}
+                    <div class="invalid-feedback">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                 <div class="mb-3">
+                    <label class="form-label">Permissions</label>
+                    {% for group_name, permissions in permission_groups.items() %}
+                    <div class="permission-group mb-4">
+                        <h6 class="text-primary">{{ group_name }}</h6>
+                        <div class="row">
+                            {% for perm in permissions %}
+                            <div class="col-md-4 mb-2">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox"
+                                           name="permissions" id="perm-{{ perm.name }}"
+                                           value="{{ perm.name }}"
+                                           {% if perm.name in role.get_permissions() %}checked{% endif %}>
+                                    <label class="form-check-label" for="perm-{{ perm.name }}">
+                                        {{ perm.name }}
+                                    </label>
+                                    {% if perm.description %}
+                                    <small class="form-text text-muted d-block">{{ perm.description }}</small>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <hr>
+                    {% endfor %}
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <div class="form-check form-switch">
+                            {{ form.default(class="form-check-input", role="switch") }}
+                            {{ form.default.label(class="form-check-label") }}
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-check form-switch">
+                            {{ form.is_protected(class="form-check-input", role="switch") }}
+                            {{ form.is_protected.label(class="form-check-label") }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save"></i> 更新角色
+                    </button>
+                    <a href="{{ url_for('admin.roles') }}" class="btn btn-secondary">
+                        <i class="bi bi-x-circle"></i> 取消
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

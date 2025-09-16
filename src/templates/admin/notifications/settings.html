@@ -1,0 +1,164 @@
+<!-- app/templates/admin/notifications/settings.html -->
+{% extends "base.html" %}
+
+{% block title %}ManaSystem 通知设置 - 后台管理{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-3">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}">控制台</a></li>
+                    <li class="breadcrumb-item"><a href="{{ url_for('notifications.list_notifications') }}">通知中心</a></li>
+                    <li class="breadcrumb-item active">通知设置</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-cog me-2"></i>通知偏好设置
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form id="notificationSettingsForm">
+                        <div class="mb-4">
+                            <h6 class="mb-3"><i class="fas fa-envelope me-2"></i>邮件通知</h6>
+                            <div class="form-check form-switch mb-2">
+                                <input class="form-check-input" type="checkbox" id="emailSystem" checked>
+                                <label class="form-check-label" for="emailSystem">系统通知</label>
+                            </div>
+                            <div class="form-check form-switch mb-2">
+                                <input class="form-check-input" type="checkbox" id="emailSecurity" checked>
+                                <label class="form-check-label" for="emailSecurity">安全通知</label>
+                            </div>
+                            <div class="form-check form-switch mb-2">
+                                <input class="form-check-input" type="checkbox" id="emailMessages">
+                                <label class="form-check-label" for="emailMessages">消息通知</label>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <h6 class="mb-3"><i class="fas fa-mobile-alt me-2"></i>推送通知</h6>
+                            <div class="form-check form-switch mb-2">
+                                <input class="form-check-input" type="checkbox" id="pushImportant" checked>
+                                <label class="form-check-label" for="pushImportant">重要通知</label>
+                            </div>
+                            <div class="form-check form-switch mb-2">
+                                <input class="form-check-input" type="checkbox" id="pushUrgent" checked>
+                                <label class="form-check-label" for="pushUrgent">紧急通知</label>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <h6 class="mb-3"><i class="fas fa-bell me-2"></i>站内通知</h6>
+                            <div class="form-check form-switch mb-2">
+                                <input class="form-check-input" type="checkbox" id="inAppAll" checked>
+                                <label class="form-check-label" for="inAppAll">所有通知</label>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <h6 class="mb-3"><i class="fas fa-clock me-2"></i>免打扰时段</h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <label class="form-label">开始时间</label>
+                                    <input type="time" class="form-control" id="quietStart" value="22:00">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">结束时间</label>
+                                    <input type="time" class="form-control" id="quietEnd" value="07:00">
+                                </div>
+                            </div>
+                            <div class="form-text">在此时间段内不会收到推送通知</div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-1"></i> 保存设置
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-info-circle me-2"></i>通知统计
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <small class="text-muted">未读通知</small>
+                        <h3 id="unreadCount">{{ current_user.get_unread_notifications_count() }}</h3>
+                    </div>
+                    <div class="mb-3">
+                        <small class="text-muted">总通知数</small>
+                        <h3>{{ current_user.notifications.count() }}</h3>
+                    </div>
+                    <div class="mb-3">
+                        <small class="text-muted">本周接收</small>
+                        <h3>12</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-sliders-h me-2"></i>快速操作
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <button class="btn btn-outline-primary w-100 mb-2" onclick="markAllAsRead()">
+                        <i class="fas fa-check-double me-1"></i> 全部标记为已读
+                    </button>
+                    <button class="btn btn-outline-danger w-100" onclick="clearAllNotifications()">
+                        <i class="fas fa-trash me-1"></i> 清空所有通知
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script>
+function markAllAsRead() {
+    if (!confirm('确定要标记所有通知为已读吗？')) return;
+
+    fetch('/notifications/api/notifications/read-all', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': document.querySelector('meta[name="csrf-token"]')?.content || ''
+        }
+    }).then(response => response.json())
+      .then(data => {
+          if (data.message) {
+              alert(data.message);
+              location.reload();
+          }
+      });
+}
+
+function clearAllNotifications() {
+    if (!confirm('确定要清空所有通知吗？此操作不可恢复！')) return;
+    alert('清空功能正在开发中');
+}
+
+// 表单提交
+document.getElementById('notificationSettingsForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    alert('设置已保存（演示功能）');
+});
+</script>
+{% endblock %}

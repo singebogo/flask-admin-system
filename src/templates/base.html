@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="">
+<head>
+    <meta charset="utf-8">
+    <title>{% block title %}ManaSystem 后台管理系统{% endblock %}</title>
+    <!-- 引入静态文件 -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='font-awesome/css/all.min.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='AdminLTE/dist/css/adminlte.extra-components.min.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='AdminLTE/dist/css/adminlte.light.min.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='AdminLTE/dist/css/adminlte.pages.min.css') }}" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/admin-lte/3.2.0/css/adminlte.min.css" integrity="sha512-IuO+tczf4J43RzbCMEFggCWW5JuX78IrCJRFFBoQEXNvGI6gkUw4OjuwMidiS4Lm9Q2lILzpJwZuMWuSEeT9UQ==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <style>
+        .notification-empty-state,
+        .notification-loading-state,
+        .notification-error-state {
+            padding: 1.5rem 0;
+            text-align: center;
+            color: #6c757d;
+        }
+
+        .notification-item {
+            border-left: 3px solid transparent;
+            transition: all 0.2s ease;
+            padding: 0.75rem 1rem;
+        }
+
+        .notification-item.unread {
+            border-left-color: #007bff;
+            background-color: #f8f9fa;
+        }
+
+        .notification-item:hover {
+            background-color: #e9ecef;
+        }
+
+        .notification-item .notification-content {
+            line-height: 1.4;
+        }
+
+        .notification-item .notification-time {
+            font-size: 0.75rem;
+            color: #6c757d;
+        }
+
+        .notification-priority-high {
+            border-left-color: #dc3545 !important;
+        }
+
+        .notification-priority-high .notification-title {
+            color: #dc3545;
+        }
+
+        .notification-category-badge {
+            font-size: 0.7rem;
+            padding: 0.2rem 0.4rem;
+        }
+
+        .dropdown-menu-def{
+            left: -200px;
+        }
+        .notification-item {
+            border-left: 3px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+        .notification-item:hover {
+            background-color: #f8f9fa !important;
+            border-left-color: #007bff;
+        }
+
+        .notification-item.bg-light {
+            border-left-color: #ffc107;
+        }
+
+        .dropdown-header {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+
+        .img-size-50 {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+        }
+
+        .text-sm {
+            font-size: 0.875rem;
+        }
+
+        .navbar-badge {
+            position: absolute;
+            top: 3px;
+            right: 3px;
+            font-size: 0.6rem;
+            padding: 2px 5px;
+        }
+    </style>
+    {% block css %} {% endblock %}
+</head>
+<body  class="hold-transition sidebar-mini">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <div class="wrapper">
+        <!-- 导航栏 -->
+        {% include 'admin/partials/navbar.html' %}
+
+        <!-- 侧边栏 -->
+        {% include 'admin/partials/sidebar.html' %}
+
+        <!-- 内容区域 -->
+        <div class="content-wrapper">
+            <!-- 内容头部 -->
+            <section class="content-header">
+                <div class="container-fluid">
+                    <div class="row mb-2">
+                        <div class="col-sm-6">
+                            <h1>{% block content_header %}{% endblock %}</h1>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- 主内容 -->
+            <section class="content">
+                <div class="container-fluid">
+                    {% block content %}{% endblock %}
+                </div>
+            </section>
+        </div>
+
+        <!-- 页脚 -->
+        {% include 'admin/partials/footer.html' %}
+    </div>
+
+    <!-- JS 文件 -->
+    <script src="{{ url_for('static', filename='jquery/js/jquery.min.js') }}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js" integrity="sha384-I7E8VVD/ismYTF4hNIPjVp/Zjvgyol6VFvRkX/vR+Vc4jQkC+hVqc2pM8ODewa9r" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.min.js" integrity="sha384-VQqxDN0EQCkWoxt/0vsQvZswzTHUVOImccYmSyhJTp7kGtPed0Qcx8rK9h9YEgx+" crossorigin="anonymous"></script>    <script src="{{ url_for('static', filename='bootstrap/js/bootstrap.js') }}"></script>
+    <script src="{{ url_for('static', filename='AdminLTE/dist/js/adminlte.min.js') }}" ></script>
+    <script src="{{ url_for('static', filename='js/notifications.js') }}" ></script>
+
+    <!-- 4. 最后加载自定义脚本 -->
+    {% block scripts %}
+    <script>
+        // 确保jQuery可用
+        document.addEventListener('DOMContentLoaded', function() {
+            if (typeof jQuery !== 'undefined') {
+                // 初始化工具提示
+                jQuery('[data-toggle="tooltip"]').tooltip();
+
+                // 初始化其他jQuery插件
+                jQuery('[data-widget="sidebar-search"]').SidebarSearch();
+            } else {
+                console.error('jQuery未正确加载！');
+            }
+        });
+
+        // 初始化所有下拉菜单
+        const dropdowns = document.querySelectorAll('.dropdown-toggle');
+        dropdowns.forEach(dropdown => {
+            dropdown.addEventListener('click', function(e) {
+                e.preventDefault();
+            });
+        });
+    </script>
+
+     <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 获取DOM元素
+            const notificationsDropdown = document.getElementById('notificationsDropdown');
+            const notificationBadge = document.getElementById('notificationBadge');
+            const notificationsCount = document.getElementById('notificationsCount');
+            const notificationsContainer = document.getElementById('notificationsContainer');
+            const emptyState = document.querySelector('.notification-empty-state');
+            const loadingState = document.querySelector('.notification-loading-state');
+            const errorState = document.querySelector('.notification-error-state');
+            const notificationList = document.querySelector('.notification-list-container');
+            const markAllReadBtn = document.getElementById('markAllReadBtn');
+            const retryLoadBtn = document.querySelector('.retry-load-btn');
+
+            // 初始化
+            updateNotificationBadge();
+
+            // 监听下拉菜单显示事件
+            notificationsDropdown.addEventListener('show.bs.dropdown', function() {
+                loadNotifications();
+            });
+
+            // 从服务器获取未读通知
+            function fetchUnreadNotifications() {
+                return fetch('{{ url_for("notifications.get_unread") }}', {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCSRFToken()
+                    }
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('网络响应不正常');
+                    }
+                    return response.json();
+                });
+            }
+
+            // 加载通知
+            function loadNotifications() {
+                // 显示加载状态
+                showLoadingState();
+
+                // 从服务器获取通知数据
+                fetchUnreadNotifications()
+                    .then(data => {
+                        if (data.notifications && data.notifications.length > 0) {
+                            renderNotifications(data.notifications);
+                        } else {
+                            showEmptyState();
+                        }
+                    })
+                    .catch(error => {
+                        console.error('获取通知失败:', error);
+                        showErrorState();
+                    });
+            }
+
+            // 显示加载状态
+            function showLoadingState() {
+                emptyState.classList.add('d-none');
+                errorState.classList.add('d-none');
+                notificationList.classList.add('d-none');
+                loadingState.classList.remove('d-none');
+            }
+
+            // 显示空状态
+            function showEmptyState() {
+                loadingState.classList.add('d-none');
+                errorState.classList.add('d-none');
+                notificationList.classList.add('d-none');
+                emptyState.classList.remove('d-none');
+                notificationsCount.textContent = '0 条未读通知';
+            }
+
+            // 显示错误状态
+            function showErrorState() {
+                loadingState.classList.add('d-none');
+                emptyState.classList.add('d-none');
+                notificationList.classList.add('d-none');
+                errorState.classList.remove('d-none');
+            }
+
+            // 渲染通知列表
+            function renderNotifications(notifications) {
+                loadingState.classList.add('d-none');
+                emptyState.classList.add('d-none');
+                errorState.classList.add('d-none');
+
+                // 获取未读通知（最多5条）
+                const unreadNotifications = notifications.filter(n => n.status === 'unread').slice(0, 5);
+
+                // 更新通知计数
+                notificationsCount.textContent = `${unreadNotifications.length} 条未读通知`;
+
+                // 清空现有列表
+                notificationList.innerHTML = '';
+
+                // 添加通知项
+                unreadNotifications.forEach(notification => {
+                    const notificationItem = document.createElement('div');
+                    notificationItem.className = `notification-item ${notification.status === 'unread' ? 'unread' : ''}`;
+                    notificationItem.innerHTML = `
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div class="me-2">
+                                <div class="notification-title">
+                                    ${notification.is_important ? '<i class="fas fa-exclamation-circle text-danger me-1"></i>' : ''}
+                                    ${notification.title}
+                                </div>
+                                <div class="notification-content">${notification.content}</div>
+                                <div class="notification-time">${notification.time_ago}</div>
+                            </div>
+                            <button class="btn btn-sm btn-outline-secondary mark-as-read" data-id="${notification.id}">
+                                <i class="fas fa-check"></i>
+                            </button>
+                        </div>
+                    `;
+                    notificationList.appendChild(notificationItem);
+                });
+
+                // 显示列表
+                notificationList.classList.remove('d-none');
+
+                // 添加标记为已读事件监听
+                document.querySelectorAll('.mark-as-read').forEach(btn => {
+                    btn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        const id = parseInt(this.dataset.id);
+                        markAsRead(id);
+                    });
+                });
+            }
+
+            // 更新通知徽章
+            function updateNotificationBadge() {
+                // 从服务器获取未读通知数量
+                fetchUnreadNotifications()
+                    .then(data => {
+                        const unreadCount = data.notifications ? data.notifications.length : 0;
+                        notificationBadge.textContent = unreadCount;
+
+                        if (unreadCount === 0) {
+                            notificationBadge.style.display = 'none';
+                        } else {
+                            notificationBadge.style.display = 'block';
+                        }
+                    })
+                    .catch(error => {
+                        console.error('获取未读通知数量失败:', error);
+                    });
+            }
+
+            // 标记单条通知为已读
+            function markAsRead(id) {
+                fetch(`/notifications/api/notifications/${id}/read`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCSRFToken()
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.message) {
+                        // 更新徽章并重新加载通知
+                        updateNotificationBadge();
+                        loadNotifications();
+                    }
+                })
+                .catch(error => {
+                    console.error('标记为已读失败:', error);
+                });
+            }
+
+            // 标记所有通知为已读
+            markAllReadBtn.addEventListener('click', function() {
+                fetch('/notifications/api/notifications/read-all', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCSRFToken()
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.message) {
+                        // 更新徽章并显示空状态
+                        updateNotificationBadge();
+                        showEmptyState();
+                    }
+                })
+                .catch(error => {
+                    console.error('全部标记为已读失败:', error);
+                });
+            });
+
+            // 重新加载按钮
+            retryLoadBtn.addEventListener('click', function() {
+                loadNotifications();
+            });
+
+            // 获取CSRF Token的函数
+            function getCSRFToken() {
+                // 首先尝试从meta标签获取
+                const metaTag = document.querySelector('meta[name="csrf-token"]');
+                if (metaTag) {
+                    return metaTag.content;
+                }
+
+                // 如果没有meta标签，尝试从隐藏的表单字段获取
+                const hiddenField = document.querySelector('input[name="csrf_token"]');
+                if (hiddenField) {
+                    return hiddenField.value;
+                }
+
+                console.error('CSRF token not found');
+                return '';
+            }
+
+            // 定期更新通知徽章（每60秒）
+            setInterval(updateNotificationBadge, 60000);
+        });
+        </script>
+
+    {% endblock %}
+</body>
+</html>

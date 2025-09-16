@@ -1,0 +1,154 @@
+<!-- app/templates/admin/partials/sidebar.html -->
+<aside class="main-sidebar sidebar-dark-primary elevation-4">
+    <!-- 品牌 Logo -->
+    <a href="{{ url_for('admin.dashboard') }}" class="brand-link">
+        <img src="{{ url_for('static', filename='images/user2-160x160.jpg') }}"
+             alt="AdminLTE Logo"
+             class="brand-image img-circle elevation-3"
+             style="opacity: .8">
+        <span class="brand-text font-weight-light">后台管理系统</span>
+    </a>
+
+    <!-- 侧边栏 -->
+    <div class="sidebar">
+        <!-- 用户面板 (可选) -->
+        <div class="user-panel mt-3 pb-3 mb-3 d-flex">
+            <div class="image">
+                <img src="{{ url_for('static', filename='images/user2-160x160.jpg') }}"
+                     class="img-circle elevation-2" alt="User Image">
+            </div>
+            <div class="info">
+                <a href="{{ url_for('auth_views.profile') }}" class="d-block">
+                    {% if current_user.is_authenticated %}
+                        {{ current_user.username }}
+                        {% if current_user.is_admin %}
+                            <span class="text-success">(管理员)</span>
+                        {% endif %}
+                    {% else %}
+                        游客
+                    {% endif %}
+                </a>
+            </div>
+        </div>
+
+        <!-- 搜索表单 (可选) -->
+        <div class="form-inline">
+            <div class="input-group" data-widget="sidebar-search">
+                <input class="form-control form-control-sidebar" type="search" placeholder="搜索..." aria-label="Search">
+                <div class="input-group-append">
+                    <button class="btn btn-sidebar">
+                        <i class="fas fa-search fa-fw"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 导航菜单 -->
+        <nav class="mt-2">
+            <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
+                <!-- 仪表板 -->
+                <li class="nav-item">
+                    <a href="{{ url_for('admin.dashboard') }}" class="nav-link {% if request.endpoint == 'admin.dashboard' %}active{% endif %}">
+                        <i class="nav-icon fas fa-tachometer-alt"></i>
+                        <p>控制面板</p>
+                    </a>
+                </li>
+
+                <!-- 用户管理 -->
+                <li class="nav-item {% if 'user' in request.endpoint %}menu-open{% endif %}">
+                    <a href="#" class="nav-link {% if 'user' in request.endpoint %}active{% endif %}">
+                        <i class="nav-icon fas fa-users"></i>
+                        <p>
+                            用户管理
+                            <i class="right fas fa-angle-left"></i>
+                        </p>
+                    </a>
+                    <ul class="nav nav-treeview">
+                        <li class="nav-item">
+                            <a href="{{ url_for('admin.user_list') }}" class="nav-link {% if request.endpoint == 'admin.user_list' %}active{% endif %}">
+                                <i class="far fa-circle nav-icon"></i>
+                                <p>用户列表</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{{ url_for('admin.roles') }}" class="nav-link {% if request.endpoint == 'admin.roles' %}active{% endif %}">
+                                <i class="far fa-circle nav-icon"></i>
+                                <p>角色管理</p>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <!-- 内容管理 -->
+                <li class="nav-item {% if 'content' in request.endpoint %}menu-open{% endif %}">
+                    <a href="#" class="nav-link {% if 'content' in request.endpoint %}active{% endif %}">
+                        <i class="nav-icon fas fa-edit"></i>
+                        <p>
+                            内容管理
+                            <i class="right fas fa-angle-left"></i>
+                        </p>
+                    </a>
+                    <ul class="nav nav-treeview">
+                        <li class="nav-item">
+                            <a href="{{ url_for('admin.posts') }}" class="nav-link {% if request.endpoint == 'admin.posts' %}active{% endif %}">
+                                <i class="far fa-circle nav-icon"></i>
+                                <p>文章管理</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{{ url_for('admin.categories') }}" class="nav-link {% if request.endpoint == 'admin.categories' %}active{% endif %}">
+                                <i class="far fa-circle nav-icon"></i>
+                                <p>分类管理</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{{ url_for('admin.tags') }}" class="nav-link {% if request.endpoint == 'admin.tags' %}active{% endif %}">
+                                <i class="far fa-circle nav-icon"></i>
+                                <p>标签管理</p>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <!-- 系统设置 -->
+                <li class="nav-item {% if 'settings' in request.endpoint %}menu-open{% endif %}">
+                    <a href="#" class="nav-link {% if 'settings' in request.endpoint %}active{% endif %}">
+                        <i class="nav-icon fas fa-cog"></i>
+                        <p>
+                            系统设置
+                            <i class="right fas fa-angle-left"></i>
+                        </p>
+                    </a>
+                    <ul class="nav nav-treeview">
+                        <li class="nav-item">
+                            <a href="{{ url_for('admin.site_settings') }}" class="nav-link {% if request.endpoint == 'admin.site_settings' %}active{% endif %}">
+                                <i class="far fa-circle nav-icon"></i>
+                                <p>站点设置</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{{ url_for('email.email_settings') }}" class="nav-link {% if request.endpoint == 'admin.email_settings' %}active{% endif %}">
+                                <i class="far fa-circle nav-icon"></i>
+                                <p>邮件设置</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{{ url_for('admin.backup') }}" class="nav-link {% if request.endpoint == 'admin.backup' %}active{% endif %}">
+                                <i class="far fa-circle nav-icon"></i>
+                                <p>数据备份</p>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <!-- 统计报表 -->
+                <li class="nav-item">
+                    <a href="{{ url_for('admin.generate_report') }}" class="nav-link {% if request.endpoint == 'admin.statistics' %}active{% endif %}">
+                        <i class="nav-icon fas fa-chart-pie"></i>
+                        <p>统计报表</p>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+</aside>

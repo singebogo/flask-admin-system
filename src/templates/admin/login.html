@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ManaSystem - 登录</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #2d3436;
+        }
+
+        .container {
+            display: flex;
+            width: 100%;
+            max-width: 1100px;
+            min-height: 650px;
+            background: white;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+        }
+
+        .brand-panel {
+            flex: 1;
+            background: linear-gradient(135deg, #6e45e2 0%, #88d3ce 100%);
+            color: white;
+            padding: 50px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .brand-panel::before {
+            content: '';
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            top: -100px;
+            left: -100px;
+        }
+
+        .brand-panel::after {
+            content: '';
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            bottom: -50px;
+            right: -50px;
+        }
+
+        .brand-logo {
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .brand-tagline {
+            font-size: 20px;
+            font-weight: 400;
+            line-height: 1.6;
+            margin-bottom: 40px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .feature-list {
+            list-style: none;
+            margin-top: 30px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .feature-list li {
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .feature-list i {
+            margin-right: 15px;
+            background: rgba(255, 255, 255, 0.2);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .divider {
+            height: 1px;
+            background: rgba(255, 255, 255, 0.3);
+            margin: 30px 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .login-panel {
+            flex: 1;
+            padding: 50px 60px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .welcome-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: #2d3436;
+        }
+
+        .welcome-subtitle {
+            color: #636e72;
+            margin-bottom: 40px;
+            font-size: 16px;
+            font-weight: 400;
+        }
+
+        .login-options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .btn-login {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            border-radius: 12px;
+            border: 1px solid #ddd;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+            color: #444;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+            border-color: #6c5ce7;
+        }
+
+        .btn-google:hover {
+            border-color: #4285F4;
+        }
+
+        .btn-apple:hover {
+            border-color: #000000;
+        }
+
+        .btn-wechat:hover {
+            border-color: #09BB07;
+        }
+
+        .btn-icon {
+            margin-right: 12px;
+            font-size: 18px;
+        }
+
+        .google-icon {
+            color: #4285F4;
+        }
+
+        .apple-icon {
+            color: #000000;
+        }
+
+        .wechat-icon {
+            color: #09BB07;
+        }
+
+        .form-divider {
+            display: flex;
+            align-items: center;
+            margin: 30px 0;
+        }
+
+        .form-divider-line {
+            flex: 1;
+            height: 1px;
+            background: #dfe6e9;
+        }
+
+        .form-divider-text {
+            padding: 0 15px;
+            color: #636e72;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #2d3436;
+            font-size: 15px;
+        }
+
+        .input-group {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-group-text {
+            position: absolute;
+            left: 16px;
+            z-index: 2;
+            color: #636e72;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 16px 16px 16px 48px;
+            border: 1px solid #ddd;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #6c5ce7;
+            box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.2);
+        }
+
+        .password-group {
+            position: relative;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #636e72;
+            cursor: pointer;
+            z-index: 2;
+        }
+
+        .remember-forgot {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .remember-me {
+            display: flex;
+            align-items: center;
+        }
+
+        .remember-me input {
+            margin-right: 8px;
+        }
+
+        .forgot-password {
+            color: #6c5ce7;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+            font-size: 15px;
+        }
+
+        .forgot-password:hover {
+            color: #4a3fb1;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 16px;
+            background: #6c5ce7;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            margin-bottom: 25px;
+        }
+
+        .btn-submit:hover {
+            background: #4a3fb1;
+        }
+
+        .signup-link {
+            text-align: center;
+            margin-top: 20px;
+            color: #636e72;
+            font-size: 15px;
+        }
+
+        .signup-link a {
+            color: #6c5ce7;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .signup-link a:hover {
+            text-decoration: underline;
+        }
+
+        .invalid-feedback {
+            color: #e74c3c;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        @media (max-width: 900px) {
+            .container {
+                flex-direction: column;
+                max-width: 100%;
+            }
+
+            .brand-panel {
+                padding: 40px 30px;
+            }
+
+            .login-panel {
+                padding: 40px 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="brand-panel">
+            <h1 class="brand-logo">ManaSystem</h1>
+            <p class="brand-tagline">超级创意与协作的未来工作平台</p>
+
+            <div class="divider"></div>
+
+            <ul class="feature-list">
+                <li><i class="fas fa-users"></i> 无缝团队协作</li>
+                <li><i class="fas fa-shield-alt"></i> 企业级安全保障</li>
+                <li><i class="fas fa-bolt"></i> 高效工作流程</li>
+                <li><i class="fas fa-cloud"></i> 云端存储与同步</li>
+            </ul>
+        </div>
+
+        <div class="login-panel">
+            <h2 class="welcome-title">欢迎来到 ManaSystem</h2>
+            <p class="welcome-subtitle">请选择登录方式以链接</p>
+
+            <div class="login-options">
+                <button class="btn-login btn-google">
+                    <i class="fab fa-google btn-icon google-icon"></i> 使用 Google 登录
+                </button>
+
+                <button class="btn-login btn-apple">
+                    <i class="fab fa-apple btn-icon apple-icon"></i> 使用 Apple 登录
+                </button>
+
+                <button class="btn-login btn-wechat">
+                    <i class="fab fa-weixin btn-icon wechat-icon"></i> 使用微信登录 (SSO)
+                </button>
+            </div>
+
+            <div class="form-divider">
+                <div class="form-divider-line"></div>
+                <span class="form-divider-text">或</span>
+                <div class="form-divider-line"></div>
+            </div>
+
+            <form method="POST" action="{{ url_for('auth.login') }}" novalidate>
+                {{ form.hidden_tag() }}
+                <div class="form-group">
+                    {{ form.username_or_email.label(class="form-label") }}
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-user"></i></span>
+                        {{ form.username_or_email(class="form-input", type="text", placeholder="请输入用户名或邮箱") }}
+                    </div>
+                    {% if form.username_or_email.errors %}
+                        <div class="invalid-feedback d-block">
+                            {{ form.username_or_email.errors[0] }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">密码</label>
+                    <div class="input-group password-group">
+                        <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                        {{ form.password(type="password", class="form-input", placeholder="请输入密码") }}
+                        <button class="toggle-password" type="button">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    {% if form.password.errors %}
+                        <div class="invalid-feedback d-block">
+                            {{ form.password.errors[0] }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="remember-forgot">
+                    <div class="remember-me">
+                        {{ form.remember_me(class="form-check-input") }}
+                        {{ form.remember_me.label(class="form-check-label", for="remember-me") }}
+                    </div>
+                    <a href="{{ url_for('auth.reset_password') }}" class="forgot-password">忘记密码?</a>
+                </div>
+
+                {% if form.show_captcha %}
+                  <div class="form-group">
+                    {{ form.captcha.label(class="form-label") }}
+                    {{ form.captcha(class="form-control") }}
+                    {% if form.captcha.errors %}
+                      <div class="invalid-feedback d-block">
+                        {% for error in form.captcha.errors %}
+                          {{ error }}
+                        {% endfor %}
+                      </div>
+                    {% endif %}
+                  </div>
+                {% endif %}
+
+                <button type="submit" class="btn-submit">登录</button>
+            </form>
+             {% if enable_2fa %}
+                <div class="form-group">
+                    <label class="form-label">两步验证码
+                        <input type="text" class="form-input" name="otp_code" placeholder="6位验证码">
+                    </label>
+                </div>
+            {% endif %}
+            <p class="signup-link">还没有账户？ <a href="{{ url_for('auth.register') }}" >立即注册</a></p>
+        </div>
+    </div>
+
+    <script>
+        // 为登录按钮添加简单的交互效果
+        document.querySelectorAll('.btn-login').forEach(button => {
+            button.addEventListener('click', function() {
+                const buttonText = this.textContent.trim();
+                alert(`您选择了: ${buttonText}`);
+            });
+        });
+
+        // 表单提交处理
+        document.querySelector('form').addEventListener('submit', function(e) {
+            const username = document.querySelector('input[type="text"]').value;
+            const password = document.getElementById('password').value;
+
+            if (!username || !password) {
+                e.preventDefault();
+                alert('请输入用户名和密码');
+                return;
+            }
+        });
+
+        // 密码显示/隐藏切换
+        document.querySelectorAll('.toggle-password').forEach(button => {
+            button.addEventListener('click', function() {
+                const icon = this.querySelector('i');
+                const input = this.closest('.password-group').querySelector('input');
+                if (input.type === 'password') {
+                    input.type = 'text';
+                    icon.classList.replace('fa-eye', 'fa-eye-slash');
+                } else {
+                    input.type = 'password';
+                    icon.classList.replace('fa-eye-slash', 'fa-eye');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

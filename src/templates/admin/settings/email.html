@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}ManaSystem 邮件设置{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <h4>邮件设置</h4>
+  </div>
+  
+  <div class="card-body">
+    <form method="POST">
+      {{ form.hidden_tag() }}
+      
+      <div class="row mb-3">
+        <div class="col-md-6">
+          {{ form.mail_server.label(class="form-label") }}
+          {{ form.mail_server(class="form-control") }}
+        </div>
+        <div class="col-md-6">
+          {{ form.mail_port.label(class="form-label") }}
+          {{ form.mail_port(class="form-control") }}
+        </div>
+      </div>
+      
+      <div class="mb-3">
+        {{ form.mail_username.label(class="form-label") }}
+        {{ form.mail_username(class="form-control") }}
+      </div>
+      
+      <button type="submit" class="btn btn-primary">保存设置</button>
+      
+      <button type="button" class="btn btn-secondary ms-2" 
+              onclick="testEmailSettings()">测试配置</button>
+    </form>
+  </div>
+</div>
+
+<script>
+function testEmailSettings() {
+  fetch("{{ url_for('admin.test_email') }}", {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      mail_server: document.getElementById('mail_server').value,
+      mail_port: document.getElementById('mail_port').value
+    })
+  }).then(response => response.json())
+    .then(data => alert(data.message));
+}
+</script>
+{% endblock %}
